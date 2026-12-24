@@ -1,0 +1,139 @@
+package com.ab0x.adhkar;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Everything the user owns: shortcuts, bookmarks, notes, settings. */
+final class Store {
+    static final class Shortcut {
+        String target, title, icon;
+        Shortcut(String target, String title, String icon) { this.target = target; this.title = title; this.icon = icon; }
+    }
+
+    static final class Note {
+        long id, time;
+        String text = "", page = "";
+    }
+
+    private static Store one;
+    private final SharedPreferences p;
+    final List<Shortcut> shortcuts = new ArrayList<>();
+    final List<String> bookmarks = new ArrayList<>();
+    final List<Note> notes = new ArrayList<>();
+
+    static synchronized Store get(Context c) {
+        if (one == null) one = new Store(c.getApplicationContext());
+        return one;
+    }
+
+    private Store(Context c) {
+        p = c.getSharedPreferences("adhkar", Context.MODE_PRIVATE);
+        String s = p.getString("shortcuts", null);
+        if (s == null) resetShortcuts(Content.get(c));
+        else try {
+            JSONArray a = new JSONArray(s);
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.getJSONObject(i);
+                shortcuts.add(new Shortcut(o.getString("target"), o.getString("title"), o.getString("icon")));
+            }
+        } catch (JSONException ignored) { }
+        try {
+            JSONArray a = new JSONArray(p.getString("bookmarks", "[]"));
+            for (int i = 0; i < a.length(); i++) bookmarks.add(a.getString(i));
+        } catch (JSONException ignored) { }
+        try {
+            JSONArray a = new JSONArray(p.getString("notes", "[]"));
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.getJSONObject(i);
+                Note n = new Note();
+                n.id = o.getLong("id");
+                n.time = o.getLong("time");
+                n.text = o.getString("text");
+                n.page = o.optString("page");
+                notes.add(n);
+            }
+        } catch (JSONException ignored) { }
+    }
+
+    // ---- shortcuts ----
+
+    void resetShortcuts(Content c) {
+        shortcuts.clear();
+        for (Content.Suggested g : c.suggested) shortcuts.add(new Shortcut(g.target, g.title, g.icon));
+        saveShortcuts();
+    }
+
+    void saveShortcuts() {
+        JSONArray a = new JSONArray();
+        try {
+            for (Shortcut s : shortcuts) a.put(new JSONObject().put("target", s.target).put("title", s.title).put("icon", s.icon));
+        } catch (JSONException ignored) { }
+        p.edit().putString("shortcuts", a.toString()).apply();
+    }
+
+    Shortcut shortcutFor(String target) {
+        for (Shortcut s : shortcuts) if (s.target.equals(target)) return s;
+        return null;
+    }
+
+    /** Adds or removes; returns true if it is now in the list. */
+    boolean toggleShortcut(String target, String title) {
+        Shortcut s = shortcutFor(target);
+        if (s != null) shortcuts.remove(s);
+        else shortcuts.add(new Shortcut(target, title, Icons.guess(title)));
+        saveShortcuts();
+        return s == null;
+    }
+
+    // ---- bookmarks ----
+
+    boolean bookmarked(String page) { return bookmarks.contains(page); }
+
+    boolean toggleBookmark(String page) {
+        boolean add = !bookmarks.remove(page);
+        if (add) bookmarks.add(0, page);
+        saveBookmarks();
+        return add;
+    }
+
+    void saveBookmarks() { p.edit().putString("bookmarks", new JSONArray(bookmarks).toString()).apply(); }
+
+    // ---- notes ----
+
+    void saveNotes() {
+        JSONArray a = new JSONArray();
+        try {
+            for (Note n : notes) a.put(new JSONObject().put("id", n.id).put("time", n.time).put("text", n.text).put("page", n.page));
+        } catch (JSONException ignored) { }
+        p.edit().putString("notes", a.toString()).apply();
+    }
+
+    Note note(long id) {
+        for (Note n : notes) if (n.id == id) return n;
+        return null;
+    }
+
+    Note noteForPage(String page) {
+        for (Note n : notes) if (n.page.equals(page)) return n;
+        return null;
+    }
+
+    // ---- settings ----
+
+    int textSize() { return p.getInt("textSize", 23); }
+    void textSize(int v) { p.edit().putInt("textSize", v).apply(); }
+    /** 0 follow phone, 1 light, 2 dark */
+    int theme() { return p.getInt("theme", 0); }
+    void theme(int v) { p.edit().putInt("theme", v).commit(); }
+    boolean keepOn() { return p.getBoolean("keepOn", true); }
+    void keepOn(boolean v) { p.edit().putBoolean("keepOn", v).apply(); }
+    boolean folded(String book) { return p.getBoolean("fold_" + book, false); }
+    void folded(String book, boolean v) { p.edit().putBoolean("fold_" + book, v).apply(); }
+}

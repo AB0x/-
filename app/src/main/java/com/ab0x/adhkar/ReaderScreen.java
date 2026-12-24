@@ -1,0 +1,223 @@
+package com.ab0x.adhkar;
+
+import android.text.Layout;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.BackgroundColorSpan;
+import android.text.style.ForegroundColorSpan;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.util.Arrays;
+import java.util.List;
+
+/** One page of the book. */
+final class ReaderScreen extends Screen implements SwipeFrame.Listener {
+    Content.Page page;
+    private final String query;
+    private SwipeFrame frame;
+    private TextView title, text, notes, counter, path;
+    private float size;
+
+    ReaderScreen(MainActivity a, Content.Page p, String query) {
+        super(a);
+        page = p;
+        this.query = query;
+    }
+
+    @Override
+    View build() {
+        LinearLayout v = Ui.col(a);
+        frame = new SwipeFrame(a, this);
+        v.addView(frame, new LinearLayout.LayoutParams(Ui.MATCH, 0, 1f));
+        v.addView(Ui.line(a), Ui.lp(Ui.MATCH, Ui.dp(a, 1)));
+        LinearLayout f = Ui.row(a);
+        f.setPadding(Ui.dp(a, 16), 0, Ui.dp(a, 16), 0);
+        f.setMinimumHeight(Ui.dp(a, 48));
+        f.setBackground(Ui.touch(a, null, 0));
+        counter = Ui.text(a, "", 16, Theme.kufiBold, Theme.accent);
+        LinearLayout.LayoutParams p = Ui.lp(Ui.WRAP, Ui.WRAP);
+        p.setMarginEnd(Ui.dp(a, 14));
+        f.addView(counter, p);
+        path = Ui.text(a, "", 14, Theme.kufi, Theme.muted);
+        path.setSingleLine(true);
+        path.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        f.addView(path, Ui.grow());
+        f.setOnClickListener(x -> a.home(HomeScreen.INDEX, page.chapter.book.id));
+        v.addView(f, Ui.lp(Ui.MATCH, Ui.WRAP));
+        size = store().textSize();
+        return v;
+    }
+
+    @Override
+    void onShow() {
+        size = store().textSize();
+        View old = frame.getChildAt(0);
+        int y = old == null ? 0 : old.getScrollY();
+        show(0);
+        View now = frame.getChildAt(0);
+        if (y > 0) now.post(() -> now.scrollTo(0, y));
+    }
+
+    @Override
+    List<Rail.Item> rail() {
+        boolean saved = store().bookmarked(page.id());
+        return Arrays.asList(
+                back(),
+                new Rail.Item(R.drawable.ic_text, "الخط", this::textPanel),
+                new Rail.Item(R.drawable.ic_share, "مشاركة", () -> a.share(asText(page))),
+                new Rail.Item(R.drawable.ic_copy, "نسخ", () -> a.copy(asText(page))),
+                new Rail.Item(R.drawable.ic_note, "ملاحظة", this::note),
+                new Rail.Item(saved ? R.drawable.ic_saved : R.drawable.ic_save, saved ? "محفوظة" : "حفظ", () -> {
+                    store().toggleBookmark(page.id());
+                    a.tick(a.rail);
+                    a.refreshRail();
+                }).on(saved),
+                new Rail.Item(R.drawable.ic_prev, "السابق", () -> turn(-1)).enabled(content().step(page, -1) != null),
+                new Rail.Item(R.drawable.ic_next, "التالي", () -> turn(1)).enabled(content().step(page, 1) != null),
+                new Rail.Item(R.drawable.ic_shortcuts, "المختصرات", this::shortcutsHere).primary());
+    }
+
+    /** The shared list, plus one row to add or remove the chapter being read. */
+    private void shortcutsHere() {
+        boolean was = a.panel.open();
+        a.openShortcuts();
+        if (was) return;
+        Content.Chapter c = page.chapter;
+        boolean in = store().shortcutFor(c.id) != null;
+        a.panel.footer(Ui.item(a, in ? R.drawable.ic_delete : R.drawable.ic_add, in ? "إزالة هذا الفصل" : "إضافة هذا الفصل", Theme.accent, v -> {
+            boolean now = store().toggleShortcut(c.id, c.title);
+            Launcher.sync(a);
+            a.panel.close(true);
+            a.say(now ? "أُضيف إلى المختصرات" : "أُزيل من المختصرات", null, null);
+        }));
+    }
+
+    static String asText(Content.Page p) {
+        StringBuilder b = new StringBuilder(p.chapter.title).append("\n\n").append(p.body);
+        if (!p.notes.isEmpty()) b.append("\n\n").append(p.notes);
+        return b.toString();
+    }
+
+    @Override
+    public boolean turn(int d) {
+        Content.Page n = content().step(page, d);
+        if (n == null) return false;
+        a.panel.close(false);
+        page = n;
+        show(d);
+        a.refreshRail();
+        return true;
+    }
+
+    @Override
+    public void zoom(float f, boolean end) {
+        size = Math.max(16, Math.min(44, size * f));
+        applySize();
+        if (end) store().textSize(Math.round(size));
+    }
+
+    private void applySize() {
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, Math.max(20, size * 0.95f));
+        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
+        if (notes != null) notes.setTextSize(TypedValue.COMPLEX_UNIT_SP, Math.max(15, size * 0.74f));
+    }
+
+    private void show(int d) {
+        ScrollView s = new ScrollView(a);
+        s.setFillViewport(true);
+        s.setVerticalScrollbarPosition(View.SCROLLBAR_POSITION_RIGHT);
+        LinearLayout v = Ui.col(a);
+        v.setPadding(Ui.dp(a, 20), Ui.dp(a, 22), Ui.dp(a, 18), Ui.dp(a, 28));
+
+        title = Ui.text(a, page.chapter.title, 22, Theme.kufiBold, Theme.accent);
+        title.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+        LinearLayout.LayoutParams p = Ui.lp(Ui.MATCH, Ui.WRAP);
+        p.bottomMargin = Ui.dp(a, 16);
+        v.addView(title, p);
+
+        text = Ui.text(a, styled(page.body), size, Theme.naskh, Theme.text);
+        text.setTextIsSelectable(true);
+        text.setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE);
+        text.setLineSpacing(0, 1.05f);
+        text.setHighlightColor(Theme.dark ? 0x665CCB97 : 0x550F7A4A);
+        v.addView(text, Ui.lp(Ui.MATCH, Ui.WRAP));
+
+        notes = null;
+        if (!page.notes.isEmpty()) {
+            LinearLayout.LayoutParams l = Ui.lp(Ui.dp(a, 120), Ui.dp(a, 1));
+            l.setMargins(0, Ui.dp(a, 22), 0, Ui.dp(a, 10));
+            l.gravity = Gravity.START;
+            v.addView(Ui.line(a), l);
+            notes = Ui.text(a, styled(page.notes), size * 0.74f, Theme.naskh, Theme.muted);
+            notes.setTextIsSelectable(true);
+            notes.setHighlightColor(text.getHighlightColor());
+            v.addView(notes, Ui.lp(Ui.MATCH, Ui.WRAP));
+        }
+        if (!page.no.isEmpty()) {
+            TextView n = Ui.text(a, "[ " + page.no + " ]", 16, Theme.naskh, Theme.accent);
+            n.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+            LinearLayout.LayoutParams l = Ui.lp(Ui.MATCH, Ui.WRAP);
+            l.topMargin = Ui.dp(a, 20);
+            v.addView(n, l);
+        }
+        Store.Note mine = store().noteForPage(page.id());
+        if (mine != null) {
+            LinearLayout k = Ui.col(a);
+            k.setPadding(Ui.dp(a, 14), Ui.dp(a, 10), Ui.dp(a, 14), Ui.dp(a, 12));
+            k.setBackground(Ui.touch(a, Ui.round(Theme.surface, Ui.dp(a, 12)), 12));
+            k.addView(Ui.text(a, "ملاحظتي", 14, Theme.kufiBold, Theme.accent));
+            k.addView(Ui.text(a, mine.text, 18, Theme.naskh, Theme.text));
+            k.setOnClickListener(x -> note());
+            LinearLayout.LayoutParams l = Ui.lp(Ui.MATCH, Ui.WRAP);
+            l.topMargin = Ui.dp(a, 24);
+            v.addView(k, l);
+        }
+        s.addView(v, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        applySize();
+        frame.setPage(s, d);
+        counter.setText(ArabicText.digits(page.index + 1) + " / " + ArabicText.digits(page.chapter.pages.size()));
+        path.setText(page.chapter.book.title + " ‹ " + page.chapter.title);
+    }
+
+    /** Colour only: ayat between ﴿ ﴾ in green, search matches highlighted. The characters stay as stored. */
+    private CharSequence styled(String s) {
+        SpannableString r = new SpannableString(s);
+        for (int i = s.indexOf('\uFD3F'); i >= 0; i = s.indexOf('\uFD3F', i + 1)) {
+            int e = s.indexOf('\uFD3E', i);
+            if (e < 0) break;
+            r.setSpan(new ForegroundColorSpan(Theme.accent), i, e + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            i = e;
+        }
+        if (query != null) for (int[] m : ArabicText.find(s, ArabicText.forms(s), query))
+            r.setSpan(new BackgroundColorSpan(Theme.mark), m[0], m[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return r;
+    }
+
+    private void note() {
+        Store.Note n = store().noteForPage(page.id());
+        a.push(new NoteScreen(a, n == null ? 0 : n.id, page.id()));
+    }
+
+    private void textPanel() {
+        if (a.panel.open()) {
+            a.panel.close(true);
+            return;
+        }
+        LinearLayout b = a.panel.begin("الخط");
+        b.addView(Ui.item(a, R.drawable.ic_add, "تكبير", Theme.text, v -> bump(2)));
+        b.addView(Ui.item(a, R.drawable.ic_remove, "تصغير", Theme.text, v -> bump(-2)));
+    }
+
+    private void bump(int d) {
+        size = Math.max(16, Math.min(44, Math.round(size) + d));
+        store().textSize(Math.round(size));
+        applySize();
+    }
+}

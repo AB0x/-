@@ -1,0 +1,299 @@
+package com.ab0x.adhkar;
+
+import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.graphics.Insets;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.util.ArrayDeque;
+import java.util.Locale;
+
+public class MainActivity extends Activity {
+    static final String TARGET = "target";
+    private final ArrayDeque<Screen> stack = new ArrayDeque<>();
+    private FrameLayout body, overlay;
+    private View strip;
+    private LinearLayout main;
+    Rail rail;
+    Panel panel;
+    private LinearLayout bar;
+    private Runnable hideBar;
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        // The app is Arabic whatever the phone language is, so system menus (copy, share) follow it.
+        Configuration cfg = new Configuration(base.getResources().getConfiguration());
+        cfg.setLocale(new Locale("ar"));
+        super.attachBaseContext(base.createConfigurationContext(cfg));
+    }
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        Theme.load(this);
+        buildFrame();
+        stack.push(new HomeScreen(this));
+        if (b != null && b.getString("page") != null) {
+            Content.Page p = Content.get(this).page(b.getString("page"));
+            if (p != null) stack.push(new ReaderScreen(this, p, null));
+        }
+        if (b != null && b.getBoolean("settings")) stack.push(new SettingsScreen(this));
+        show(0);
+        if (b == null) handle(getIntent());
+        Launcher.sync(this);
+    }
+
+    private void buildFrame() {
+        LinearLayout root = Ui.col(this);
+        root.setBackgroundColor(Theme.spine);
+        strip = new View(this);
+        root.addView(strip, Ui.lp(Ui.MATCH, 0));
+        main = new LinearLayout(this);
+        main.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); // rail is physically on the right
+        body = new FrameLayout(this);
+        body.setBackgroundColor(Theme.bg);
+        overlay = new FrameLayout(this);
+        overlay.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        body.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        FrameLayout left = new FrameLayout(this);
+        left.setBackgroundColor(Theme.bg);
+        left.addView(body, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
+        left.addView(overlay, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
+        main.addView(left, new LinearLayout.LayoutParams(0, Ui.MATCH, 1f));
+        rail = new Rail(this);
+        main.addView(rail, Ui.lp(Ui.dp(this, Rail.WIDTH), Ui.MATCH));
+        root.addView(main, new LinearLayout.LayoutParams(Ui.MATCH, 0, 1f));
+        setContentView(root);
+        panel = new Panel(this, overlay);
+        rail.pad(0);
+
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            if (Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(false);
+            WindowInsetsController ic = getWindow().getInsetsController();
+            if (ic != null) ic.setSystemBarsAppearance(Theme.dark ? 0 : WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+                    WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+            root.setOnApplyWindowInsetsListener((v, in) -> {
+                Insets s = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                int ime = in.getInsets(WindowInsets.Type.ime()).bottom;
+                strip.getLayoutParams().height = s.top;
+                strip.requestLayout();
+                root.setPadding(s.left, 0, s.right, 0);
+                int bottom = Math.max(s.bottom, ime);
+                body.setPadding(0, 0, 0, bottom);
+                overlay.setPadding(0, 0, 0, bottom);
+                rail.pad(bottom);
+                return WindowInsets.CONSUMED;
+            });
+        } else {
+            getWindow().setStatusBarColor(Theme.spine);
+            getWindow().setNavigationBarColor(Color.BLACK);
+        }
+    }
+
+    // ---- navigation ----
+
+    Screen top() { return stack.peek(); }
+
+    void push(Screen s) {
+        Screen o = top();
+        if (o != null) o.onHide();
+        stack.push(s);
+        show(1);
+    }
+
+    void replace(Screen s) {
+        Screen o = stack.pop();
+        o.onHide();
+        stack.push(s);
+        show(0);
+    }
+
+    void back() {
+        if (panel.open()) {
+            panel.close(true);
+            return;
+        }
+        if (stack.size() <= 1) {
+            HomeScreen h = (HomeScreen) top();
+            if (!h.toIndex()) finish();
+            return;
+        }
+        stack.pop().onHide();
+        show(-1);
+    }
+
+    void home(int tab, String book) {
+        while (stack.size() > 1) stack.pop().onHide();
+        HomeScreen h = (HomeScreen) top();
+        show(-1);
+        h.open(tab, book);
+    }
+
+    /** dir: 1 forward, -1 back, 0 none. New screens come from the left, as pages do in Arabic. */
+    private void show(int dir) {
+        Screen s = top();
+        if (s.view == null) s.view = s.build();
+        body.removeAllViews();
+        body.addView(s.view, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
+        s.onShow();
+        refreshRail();
+        boolean keep = s instanceof ReaderScreen && Store.get(this).keepOn();
+        if (keep) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        s.view.setTranslationX(0);
+        s.view.setAlpha(1f);
+        if (dir != 0) {
+            s.view.setAlpha(0f);
+            s.view.setTranslationX(-dir * Ui.dp(this, 28));
+            s.view.animate().alpha(1f).translationX(0).setDuration(150).start();
+        }
+    }
+
+    void refreshRail() { rail.set(top().rail()); }
+
+    @Override
+    public void onBackPressed() { back(); }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        handle(i);
+    }
+
+    private void handle(Intent i) {
+        String t = i == null ? null : i.getStringExtra(TARGET);
+        if (t != null) {
+            panel.close(false);
+            while (stack.size() > 1) stack.pop().onHide();
+            show(0);
+            go(t);
+        }
+        if (BuildConfig.DEBUG && i != null) Debug.handle(this, i);
+    }
+
+    /** Opens a shortcut target: a chapter id, a book id, or "search". */
+    void go(String target) {
+        if ("search".equals(target)) {
+            push(new SearchScreen(this));
+            return;
+        }
+        Content c = Content.get(this);
+        Content.Chapter ch = c.chapter(target);
+        if (ch != null) push(new ReaderScreen(this, ch.pages.get(0), null));
+        else if (c.book(target) != null) home(HomeScreen.INDEX, target);
+        else say("هذا الفصل غير موجود في النصوص الحالية", null, null);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle o) {
+        super.onSaveInstanceState(o);
+        if (top() instanceof ReaderScreen) o.putString("page", ((ReaderScreen) top()).page.id());
+        o.putBoolean("settings", top() instanceof SettingsScreen);
+    }
+
+    @Override
+    protected void onPause() {
+        top().onHide();
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (top().view != null) top().onShow();
+    }
+
+    // ---- shortcuts panel ----
+
+    void openShortcuts() {
+        if (panel.open()) {
+            panel.close(true);
+            return;
+        }
+        LinearLayout b = panel.begin("المختصرات");
+        Store st = Store.get(this);
+        if (st.shortcuts.isEmpty()) b.addView(Ui.empty(this, "لا مختصرات بعد. أضف الفصول التي تفتحها كثيرًا."));
+        for (Store.Shortcut s : st.shortcuts) {
+            boolean ok = Content.get(this).chapter(s.target) != null || Content.get(this).book(s.target) != null;
+            LinearLayout r = Ui.item(this, Icons.res(s.icon), s.title, ok ? Theme.text : Theme.muted, v -> {
+                panel.close(false);
+                go(s.target);
+            });
+            r.setOnLongClickListener(v -> {
+                panel.close(false);
+                editShortcuts();
+                return true;
+            });
+            b.addView(r, Ui.lp(Ui.MATCH, Ui.WRAP));
+        }
+        LinearLayout f = Ui.item(this, R.drawable.ic_edit, "تعديل القائمة", Theme.accent, v -> {
+            panel.close(false);
+            editShortcuts();
+        });
+        panel.footer(f);
+    }
+
+    void editShortcuts() {
+        if (!(top() instanceof ShortcutsScreen)) push(new ShortcutsScreen(this));
+    }
+
+    // ---- shared actions ----
+
+    void say(String msg, String action, Runnable run) {
+        if (bar != null) overlay.removeView(bar);
+        if (hideBar != null) overlay.removeCallbacks(hideBar);
+        LinearLayout b = bar = Ui.row(this);
+        b.setBackground(Ui.round(Theme.dark ? 0xFF2A3A32 : 0xFF1D2B24, Ui.dp(this, 12)));
+        b.setPadding(Ui.dp(this, 6), Ui.dp(this, 4), Ui.dp(this, 14), Ui.dp(this, 4));
+        if (action != null) { // action first = right side
+            TextView t = Ui.text(this, action, 16, Theme.kufiBold, 0xFF7FE0B2);
+            t.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12));
+            t.setBackground(Ui.touch(this, null, 10));
+            t.setOnClickListener(v -> {
+                overlay.removeView(b);
+                run.run();
+            });
+            b.addView(t, Ui.lp(Ui.WRAP, Ui.WRAP));
+        }
+        TextView m = Ui.text(this, msg, 15, Theme.kufi, 0xFFF1F7F4);
+        m.setPadding(Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12));
+        b.addView(m, Ui.grow());
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(Ui.MATCH, Ui.WRAP, Gravity.BOTTOM);
+        int g = Ui.dp(this, 12);
+        p.setMargins(g, g, g, g);
+        overlay.addView(b, p);
+        hideBar = () -> overlay.removeView(b);
+        overlay.postDelayed(hideBar, action == null ? 2200 : 5000);
+    }
+
+    void copy(String text) {
+        getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("أذكار", text));
+        say("نُسخ النص", null, null);
+    }
+
+    void share(String text) {
+        startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null));
+    }
+
+    void tick(View v) { v.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK); }
+
+    void hideKeyboard() { getSystemService(InputMethodManager.class).hideSoftInputFromWindow(body.getWindowToken(), 0); }
+}

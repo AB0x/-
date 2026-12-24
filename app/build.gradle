@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application'
+}
+
+def runNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+
+android {
+    namespace 'com.ab0x.adhkar'
+    compileSdk 35
+
+    defaultConfig {
+        // -PtestAppId is used only by the emulator test, to stand in for the original app.
+        applicationId project.findProperty('testAppId') ?: 'com.ab0x.adhkar'
+        minSdk 26
+        targetSdk 35
+        versionCode runNumber
+        versionName "0.1.${runNumber}"
+    }
+
+    signingConfigs {
+        // Fixed key kept in the repo so every build installs as an update over the last one.
+        release {
+            storeFile file('adhkar.jks')
+            storePassword 'adhkar-app'
+            keyAlias 'adhkar'
+            keyPassword 'adhkar-app'
+        }
+    }
+
+    buildTypes {
+        release { signingConfig signingConfigs.release }
+        debug { signingConfig signingConfigs.release }
+    }
+
+    buildFeatures { buildConfig true }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint { checkReleaseBuilds false }
+}
+
+// No dependencies: plain Android framework only.
