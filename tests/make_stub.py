@@ -9,7 +9,7 @@ HEAD = {0: 'عنوان تجريبي لترجمة المؤلف', 1: 'المقدم
         11: 'كتاب الأذكار والدعوات للأمور العارضات', 12: 'كتاب أذكار المرض والموت وما يتعلق بهما', 16: 'كتاب أذكار المسافر', 20: 'كتاب السلام والاستئذان وتشميت العاطس وما يتعلق بها'}
 BITS = ['نَصٌّ تَجْرِيبِيٌّ', 'نصّ للفحص', '«قوس»', '﴿قوس﴾', 'ﷺ', '(71)', '[44]-', '1438هـ', '"اقتباس"', "'مفرد'", 'خط\\مائل', '</div>', '&amp;', '{"a":1}', 'مـــد', 'ٱلرَّسۡمُ', 'هُدࣰى', '٣/٤', '\t', '\u200f', '\u00a0', '😀', '\n', '\r\n', '  ', 'لَا', 'الإِِعادة']
 def text(n): return ''.join(random.choice(BITS) + random.choice([' ', '', '\n', '، ']) for _ in range(n))
-p = f'{HERE}/assets/hisnulmumin.sqlite'; os.makedirs(os.path.dirname(p), exist_ok=True)
+p = f'{HERE}/assets/hisnulmumin.sqlite'; os.makedirs(os.path.dirname(p), exist_ok=True); os.makedirs(f'{HERE}/res/values', exist_ok=True)
 if os.path.exists(p): os.remove(p)
 d = sqlite3.connect(p)
 d.executescript('''CREATE TABLE "properties" (`id` INTEGER, `property` TEXT, `value` INTEGER NOT NULL, PRIMARY KEY(id));
