@@ -8,13 +8,15 @@ import android.graphics.Typeface;
 final class Theme {
     private Theme() {}
 
-    static boolean dark;
+    static boolean dark, night;
     static int spine, onSpine, onSpineDim, spineSel, bg, surface, line, text, muted, accent, mark, scrim, danger;
     static Typeface naskh, kufi, kufiBold, display;
 
+    static boolean night(Configuration c) { return (c.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES; }
+
     static void load(Context c) {
         int t = Store.get(c).theme();
-        dark = t == 2 || (t == 0 && (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
+        dark = t == 2 || (t == 0 && night);
         spine = dark ? 0xFF0A3023 : 0xFF0E4A33;
         onSpine = 0xFFF3FAF6;
         onSpineDim = 0xFFB9D6C8;

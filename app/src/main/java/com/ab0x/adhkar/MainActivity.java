@@ -39,7 +39,9 @@ public class MainActivity extends Activity {
     @Override
     protected void attachBaseContext(Context base) {
         // The app is Arabic whatever the phone language is, so system menus (copy, share) follow it.
-        Configuration cfg = new Configuration(base.getResources().getConfiguration());
+        // Only the language is overridden; everything else keeps following the phone.
+        Configuration cfg = new Configuration();
+        cfg.fontScale = 0;
         cfg.setLocale(new Locale("ar"));
         super.attachBaseContext(base.createConfigurationContext(cfg));
     }
@@ -47,6 +49,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        Theme.night = Theme.night(getApplicationContext().getResources().getConfiguration());
         Theme.load(this);
         buildFrame();
         stack.push(new HomeScreen(this));
@@ -73,6 +76,7 @@ public class MainActivity extends Activity {
     public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
         boolean was = Theme.dark;
+        Theme.night = Theme.night(c);
         Theme.load(this);
         if (was != Theme.dark) rebuild();
     }

@@ -73,7 +73,7 @@ final class ReaderScreen extends Screen implements SwipeFrame.Listener {
                 new Rail.Item(R.drawable.ic_text, "الخط", this::textPanel),
                 new Rail.Item(R.drawable.ic_share, "مشاركة", () -> a.share(asText(page))),
                 new Rail.Item(R.drawable.ic_copy, "نسخ", () -> a.copy(asText(page))),
-                new Rail.Item(R.drawable.ic_note, "ملاحظة", this::note),
+                new Rail.Item(R.drawable.ic_note, "ملاحظة", this::note).on(store().noteForPage(page.id()) != null),
                 new Rail.Item(saved ? R.drawable.ic_saved : R.drawable.ic_save, saved ? "محفوظة" : "حفظ", () -> {
                     store().toggleBookmark(page.id());
                     a.tick(a.rail);
@@ -144,7 +144,7 @@ final class ReaderScreen extends Screen implements SwipeFrame.Listener {
         text = Ui.text(a, styled(page.body), size, Theme.naskh, Theme.text);
         text.setTextIsSelectable(true);
         text.setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE);
-        text.setLineSpacing(0, 1.05f);
+        text.setLineSpacing(0, 1.1f);
         text.setHighlightColor(Theme.dark ? 0x665CCB97 : 0x550F7A4A);
         v.addView(text, Ui.lp(Ui.MATCH, Ui.WRAP));
 

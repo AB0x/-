@@ -66,7 +66,7 @@ def paging():
 def bookmark_note():
     tap('حفظ'); check('bookmark lit', find('محفوظة') is not None)
     tap('ملاحظة', wait=1.5); sh('input text "test%snote"'); time.sleep(.5); shot('04_note'); tap('تم')
-    check('note shown on page', find('test note') is not None); shot('05_reader_marked')
+    [sh(f'input swipe {W//3} {int(H*.75)} {W//3} {int(H*.2)} 150') for _ in range(3)]; time.sleep(1); check('note shown on page', find('test note') is not None); shot('05_reader_marked')
     tap('نسخ'); shot('06_copied')
 def select_part():
     n = max((n for n in nodes() if n['cls'] == 'android.widget.TextView' and n['pkg'] == PKG), key=lambda n: len(n['text']))
@@ -87,9 +87,10 @@ def edit_shortcuts():
     time.sleep(.3); shot('11_dragging'); sh(f'input motionevent UP {x} {y3}'); time.sleep(.6)
     c = order(); say('dragged', c); check('drag reorders', c[2] == b[0] and c[0] == b[1])
     tap(c[0]); shot('12_item_menu'); right_side('item menu'); tap('تغيير الرمز'); shot('13_icons'); tap('نجمة')
-    tap(c[0]); tap('تغيير الاسم', wait=1.5); sh('input keyevent 123'); sh('input text X1'); time.sleep(.4); shot('14_rename'); tap('حفظ الاسم')
+    tap(c[0]); tap('تغيير الاسم', wait=1.5); sh('input text X1'); time.sleep(.4); shot('14_rename'); tap('حفظ الاسم')
     d = order(); say('renamed', d); check('rename', d[0].endswith('X1'))
-    tap(d[1]); tap('حذف'); shot('15_deleted'); e = order(); check('delete', len(e) == len(d) - 1); tap('تراجع'); check('undo delete', order() == d)
+    tap(d[1]); tap('حذف', wait=.3); tap('تراجع'); check('undo delete', order() == d)
+    tap(d[1]); tap('حذف'); shot('15_deleted'); d = d[:1] + d[2:]; check('delete', order() == d)
     start(); tap('المختصرات'); shot('16_panel_after'); t = texts(); check('kept after restart', all(s in t for s in d), d)
     s = sh('dumpsys shortcut'); check('launcher shortcuts follow', 'X1' in s)
 def add_from_reader():
@@ -108,6 +109,9 @@ def others():
     start(); tap('الإعدادات'); shot('22_settings'); right_side('settings'); tap('داكن', wait=2.5); shot('23_settings_dark')
     sh('input keyevent 4'); time.sleep(.7); shot('24_home_dark'); tap('المختصرات'); shot('25_panel_dark'); tap('آيات في فضل الذكر'); shot('26_reader_dark')
     sh('cmd uimode night yes'); start('--ei theme 0'); time.sleep(1); shot('30_follow_dark'); sh('cmd uimode night no'); time.sleep(1.5); shot('31_follow_light')
+def other_sizes():
+    sh('wm size 720x1280; wm density 320'); start(); tap('سورة الملك'); shot('32_small_reader'); tap('المختصرات'); shot('33_small_panel'); sh('wm size reset; wm density reset')
+    sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); start(); time.sleep(1); shot('34_landscape'); sh('settings put system user_rotation 0'); time.sleep(1)
 def original():
     start(); tap('لم تُنقل بعد', exact=False); shot('27_import_missing'); check('says original is missing', find('المتجر') is not None)
     say(adb('install', 'stub.apk', t=120).strip()); start('--ez report true'); time.sleep(6)
@@ -117,6 +121,6 @@ def original():
 
 say('screen', W, H, adb('install', '-r', 'app/build/outputs/apk/debug/app-debug.apk', t=180).strip())
 sh('settings put secure immersive_mode_confirmations confirmed; settings put global hide_error_dialogs 1'); time.sleep(20); start(); sh('input keyevent 4')
-for f in (home, shortcuts_panel, paging, bookmark_note, select_part, font, edit_shortcuts, add_from_reader, lists, search, others, original): step(f)
+for f in (home, shortcuts_panel, paging, bookmark_note, select_part, font, edit_shortcuts, add_from_reader, lists, search, others, other_sizes, original): step(f)
 c = sh('logcat -d -b crash'); open(f'{OUT}/crash.txt', 'w').write(c); check('no crash', PKG not in c)
 say('FAILS', fails)
