@@ -19,16 +19,16 @@ final class ImportScreen extends Screen {
 
     @Override
     View build() {
-        ScrollView s = new ScrollView(a);
+        ScrollView s = Ui.scroll(a);
         LinearLayout v = Ui.col(a);
         int g = Ui.dp(a, 20);
         v.setPadding(g, Ui.dp(a, 18), g, Ui.dp(a, 24));
-        v.addView(Ui.text(a, "نصوص «حصن المؤمن»", 26, Theme.kufiBold, Theme.text));
+        v.addView(Ui.text(a, "نصوص «حصن المؤمن»", 26, Theme.display, Theme.text));
         boolean in = Original.installed(a);
         String t = "تُنقل النصوص حرفًا بحرف من التطبيق الأصلي المثبّت على هذا الجوال، دون إعادة كتابة.\n\n" + (in
                 ? "التطبيق الأصلي موجود على هذا الجوال.\n\n١. اضغط «إرسال» على اليمين.\n٢. اختر Claude وأرسل الملف في محادثة هذا التطبيق.\n٣. يصلك بعدها تحديث ينقل النصوص كلها.\n\nالملف نصي صغير يصف طريقة تخزين النصوص في التطبيق الأصلي، مع أسطر قليلة منها. لا يحوي شيئًا من بياناتك."
                 : "التطبيق الأصلي غير مثبّت على هذا الجوال. ثبّته من متجر Play ثم ارجع إلى هنا.");
-        View b = Ui.text(a, t, 18, Theme.kufi, Theme.text);
+        View b = Ui.text(a, t, 15, Theme.kufi, Theme.text);
         ((android.widget.TextView) b).setLineSpacing(Ui.dp(a, 5), 1f);
         b.setPadding(0, Ui.dp(a, 12), 0, 0);
         v.addView(b);

@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -53,13 +54,37 @@ public class MainActivity extends Activity {
             Content.Page p = Content.get(this).page(b.getString("page"));
             if (p != null) stack.push(new ReaderScreen(this, p, null));
         }
-        if (b != null && b.getBoolean("settings")) stack.push(new SettingsScreen(this));
         show(0);
         if (b == null) handle(getIntent());
         Launcher.sync(this);
     }
 
+    /** Applies a theme change in place, so the user stays on the same screen. */
+    void rebuild() {
+        panel.close(false);
+        top().onHide();
+        Theme.load(this);
+        for (Screen s : stack) s.view = null;
+        buildFrame();
+        show(0);
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        boolean was = Theme.dark;
+        Theme.load(this);
+        if (was != Theme.dark) rebuild();
+    }
+
+    /** Keeps screen readers on the open panel. */
+    void hideContent(boolean hide) {
+        body.setImportantForAccessibility(hide ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+    }
+
     private void buildFrame() {
+        bar = null;
+        getWindow().setBackgroundDrawable(new ColorDrawable(Theme.spine));
         LinearLayout root = Ui.col(this);
         root.setBackgroundColor(Theme.spine);
         strip = new View(this);
@@ -101,6 +126,7 @@ public class MainActivity extends Activity {
                 rail.pad(bottom);
                 return WindowInsets.CONSUMED;
             });
+            root.requestApplyInsets();
         } else {
             getWindow().setStatusBarColor(Theme.spine);
             getWindow().setNavigationBarColor(Color.BLACK);
@@ -206,7 +232,6 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle o) {
         super.onSaveInstanceState(o);
         if (top() instanceof ReaderScreen) o.putString("page", ((ReaderScreen) top()).page.id());
-        o.putBoolean("settings", top() instanceof SettingsScreen);
     }
 
     @Override
@@ -264,7 +289,7 @@ public class MainActivity extends Activity {
         b.setBackground(Ui.round(Theme.dark ? 0xFF2A3A32 : 0xFF1D2B24, Ui.dp(this, 12)));
         b.setPadding(Ui.dp(this, 6), Ui.dp(this, 4), Ui.dp(this, 14), Ui.dp(this, 4));
         if (action != null) { // action first = right side
-            TextView t = Ui.text(this, action, 16, Theme.kufiBold, 0xFF7FE0B2);
+            TextView t = Ui.text(this, action, 14, Theme.kufiBold, 0xFF7FE0B2);
             t.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12));
             t.setBackground(Ui.touch(this, null, 10));
             t.setOnClickListener(v -> {
@@ -273,7 +298,7 @@ public class MainActivity extends Activity {
             });
             b.addView(t, Ui.lp(Ui.WRAP, Ui.WRAP));
         }
-        TextView m = Ui.text(this, msg, 15, Theme.kufi, 0xFFF1F7F4);
+        TextView m = Ui.text(this, msg, 13.5f, Theme.kufi, 0xFFF1F7F4);
         m.setPadding(Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12));
         b.addView(m, Ui.grow());
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(Ui.MATCH, Ui.WRAP, Gravity.BOTTOM);

@@ -41,11 +41,11 @@ final class ReaderScreen extends Screen implements SwipeFrame.Listener {
         f.setPadding(Ui.dp(a, 16), 0, Ui.dp(a, 16), 0);
         f.setMinimumHeight(Ui.dp(a, 48));
         f.setBackground(Ui.touch(a, null, 0));
-        counter = Ui.text(a, "", 16, Theme.kufiBold, Theme.accent);
+        counter = Ui.text(a, "", 14, Theme.kufiBold, Theme.accent);
         LinearLayout.LayoutParams p = Ui.lp(Ui.WRAP, Ui.WRAP);
         p.setMarginEnd(Ui.dp(a, 14));
         f.addView(counter, p);
-        path = Ui.text(a, "", 14, Theme.kufi, Theme.muted);
+        path = Ui.text(a, "", 12.5f, Theme.kufi, Theme.muted);
         path.setSingleLine(true);
         path.setEllipsize(android.text.TextUtils.TruncateAt.END);
         f.addView(path, Ui.grow());
@@ -130,13 +130,12 @@ final class ReaderScreen extends Screen implements SwipeFrame.Listener {
     }
 
     private void show(int d) {
-        ScrollView s = new ScrollView(a);
+        ScrollView s = Ui.scroll(a);
         s.setFillViewport(true);
-        s.setVerticalScrollbarPosition(View.SCROLLBAR_POSITION_RIGHT);
         LinearLayout v = Ui.col(a);
         v.setPadding(Ui.dp(a, 20), Ui.dp(a, 22), Ui.dp(a, 18), Ui.dp(a, 28));
 
-        title = Ui.text(a, page.chapter.title, 22, Theme.kufiBold, Theme.accent);
+        title = Ui.text(a, page.chapter.title, 22, Theme.display, Theme.accent);
         title.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
         LinearLayout.LayoutParams p = Ui.lp(Ui.MATCH, Ui.WRAP);
         p.bottomMargin = Ui.dp(a, 16);
@@ -172,7 +171,7 @@ final class ReaderScreen extends Screen implements SwipeFrame.Listener {
             LinearLayout k = Ui.col(a);
             k.setPadding(Ui.dp(a, 14), Ui.dp(a, 10), Ui.dp(a, 14), Ui.dp(a, 12));
             k.setBackground(Ui.touch(a, Ui.round(Theme.surface, Ui.dp(a, 12)), 12));
-            k.addView(Ui.text(a, "ملاحظتي", 14, Theme.kufiBold, Theme.accent));
+            k.addView(Ui.text(a, "ملاحظتي", 13, Theme.kufiBold, Theme.accent));
             k.addView(Ui.text(a, mine.text, 18, Theme.naskh, Theme.text));
             k.setOnClickListener(x -> note());
             LinearLayout.LayoutParams l = Ui.lp(Ui.MATCH, Ui.WRAP);
@@ -182,18 +181,19 @@ final class ReaderScreen extends Screen implements SwipeFrame.Listener {
         s.addView(v, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         applySize();
         frame.setPage(s, d);
-        counter.setText(ArabicText.digits(page.index + 1) + " / " + ArabicText.digits(page.chapter.pages.size()));
+        counter.setText(ArabicText.digits(page.index + 1) + " من " + ArabicText.digits(page.chapter.pages.size()));
         path.setText(page.chapter.book.title + " ‹ " + page.chapter.title);
     }
 
-    /** Colour only: ayat between ﴿ ﴾ in green, search matches highlighted. The characters stay as stored. */
+    /** Colour only: ﴿ ﴾ and ayah signs in green, search matches highlighted. The characters stay as stored. */
     private CharSequence styled(String s) {
         SpannableString r = new SpannableString(s);
-        for (int i = s.indexOf('\uFD3F'); i >= 0; i = s.indexOf('\uFD3F', i + 1)) {
-            int e = s.indexOf('\uFD3E', i);
-            if (e < 0) break;
-            r.setSpan(new ForegroundColorSpan(Theme.accent), i, e + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            i = e;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c != '\uFD3F' && c != '\uFD3E' && c != '\u06DD') continue;
+            int e = i + 1;
+            while (c == '\u06DD' && e < s.length() && s.charAt(e) >= '\u0660' && s.charAt(e) <= '\u0669') e++;
+            r.setSpan(new ForegroundColorSpan(Theme.accent), i, e, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         if (query != null) for (int[] m : ArabicText.find(s, ArabicText.forms(s), query))
             r.setSpan(new BackgroundColorSpan(Theme.mark), m[0], m[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -210,7 +210,7 @@ final class ReaderScreen extends Screen implements SwipeFrame.Listener {
             a.panel.close(true);
             return;
         }
-        LinearLayout b = a.panel.begin("الخط");
+        LinearLayout b = a.panel.begin("الخط", false);
         b.addView(Ui.item(a, R.drawable.ic_add, "تكبير", Theme.text, v -> bump(2)));
         b.addView(Ui.item(a, R.drawable.ic_remove, "تصغير", Theme.text, v -> bump(-2)));
     }

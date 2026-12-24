@@ -28,6 +28,8 @@ final class HomeScreen extends Screen {
     @Override
     View build() {
         box = new FrameLayout(a);
+        index = null;
+        shown = -1;
         return box;
     }
 
@@ -95,8 +97,8 @@ final class HomeScreen extends Screen {
     private View title(String t, String sub) {
         LinearLayout h = Ui.col(a);
         h.setPadding(Ui.dp(a, 20), Ui.dp(a, 18), Ui.dp(a, 20), Ui.dp(a, 14));
-        h.addView(Ui.text(a, t, 34, Theme.kufiBold, Theme.text));
-        if (sub != null) h.addView(Ui.text(a, sub, 15, Theme.kufi, Theme.muted));
+        h.addView(Ui.text(a, t, 34, Theme.display, Theme.text));
+        if (sub != null) h.addView(Ui.text(a, sub, 13, Theme.kufi, Theme.muted));
         return h;
     }
 
@@ -144,8 +146,8 @@ final class HomeScreen extends Screen {
         LinearLayout b = Ui.col(a);
         b.setPadding(Ui.dp(a, 16), Ui.dp(a, 12), Ui.dp(a, 16), Ui.dp(a, 12));
         b.setBackground(Ui.touch(a, Ui.round(Theme.surface, Ui.dp(a, 14)), 14));
-        b.addView(Ui.text(a, "نصوص «حصن المؤمن» لم تُنقل بعد", 17, Theme.kufiBold, Theme.text));
-        b.addView(Ui.text(a, "المعروض الآن آيات من القرآن الكريم. اضغط هنا لنقل النصوص من التطبيق الأصلي.", 15, Theme.kufi, Theme.muted));
+        b.addView(Ui.text(a, "نصوص «حصن المؤمن» لم تُنقل بعد", 15, Theme.kufiBold, Theme.text));
+        b.addView(Ui.text(a, "المعروض الآن آيات من القرآن الكريم. اضغط هنا لنقل النصوص من التطبيق الأصلي.", 13, Theme.kufi, Theme.muted));
         b.setOnClickListener(v -> a.push(new ImportScreen(a)));
         FrameLayout w = new FrameLayout(a);
         w.setPadding(Ui.dp(a, 16), 0, Ui.dp(a, 16), Ui.dp(a, 16));
@@ -240,7 +242,7 @@ final class HomeScreen extends Screen {
         TextView t = Ui.text(a, text, 20, Theme.naskh, Theme.text);
         t.setMaxLines(2);
         c.addView(t);
-        c.addView(Ui.text(a, path, 14, Theme.kufi, Theme.muted));
+        c.addView(Ui.text(a, path, 12.5f, Theme.kufi, Theme.muted));
         LinearLayout.LayoutParams p = Ui.grow();
         p.setMarginStart(Ui.dp(a, 6));
         r.addView(c, p);

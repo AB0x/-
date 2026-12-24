@@ -3,7 +3,7 @@ import re, sys, os
 src, out = sys.argv[1], sys.argv[2]
 ICONS = dict(back='arrow_forward', share='share', copy='content_copy', note='edit_note', pin='push_pin', save='bookmark_border', saved='bookmark',
   prev='chevron_right', next='chevron_left', shortcuts='bolt', index='layers', search='search', settings='settings', add='add', delete='delete_outline',
-  check='check', drag='drag_handle', edit='edit', more='more_vert', text='text_fields', restore='restart_alt', tree='account_tree', close='close', up='arrow_upward', down='arrow_downward', download='file_download', send='ios_share', undo='undo', remove='remove', radio_on='radio_button_checked', radio_off='radio_button_unchecked', box_on='check_box', box_off='check_box_outline_blank',
+  check='check', drag='drag_handle', edit='edit', more='more_vert', text='text_fields', restore='restart_alt', tree='account_tree', close='close', up='arrow_upward', down='arrow_downward', download='file_download', send='ios_share', undo='undo', fold='expand_less', unfold='expand_more', remove='remove', radio_on='radio_button_checked', radio_off='radio_button_unchecked', box_on='check_box', box_off='check_box_outline_blank',
   s_sun='light_mode', s_moon='dark_mode', s_daynight='wb_twilight', s_mosque='mosque', s_bed='bed', s_book='menu_book', s_heart='favorite', s_star='star', s_food='restaurant', s_travel='flight', s_car='directions_car',
   s_water='water_drop', s_shield='shield', s_rain='umbrella', s_home='home', s_dua='volunteer_activism', s_people='people', s_clothes='checkroom', s_health='healing', s_public='public')
 for name, svg in ICONS.items():

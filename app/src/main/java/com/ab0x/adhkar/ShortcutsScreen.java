@@ -22,13 +22,13 @@ final class ShortcutsScreen extends Screen {
 
     @Override
     View build() {
-        scroll = new ScrollView(a);
+        scroll = Ui.scroll(a);
         LinearLayout v = Ui.col(a);
         v.setPadding(0, Ui.dp(a, 18), 0, Ui.dp(a, 24));
-        View t = Ui.text(a, "تعديل المختصرات", 26, Theme.kufiBold, Theme.text);
+        View t = Ui.text(a, "تعديل المختصرات", 26, Theme.display, Theme.text);
         t.setPadding(Ui.dp(a, 20), 0, Ui.dp(a, 20), 0);
         v.addView(t);
-        View h = Ui.text(a, "اسحب المقبض لتغيير الترتيب، واضغط على المختصر لتعديله أو حذفه.", 15, Theme.kufi, Theme.muted);
+        View h = Ui.text(a, "اسحب المقبض لتغيير الترتيب، واضغط على المختصر لتعديله أو حذفه.", 13, Theme.kufi, Theme.muted);
         h.setPadding(Ui.dp(a, 20), Ui.dp(a, 4), Ui.dp(a, 20), Ui.dp(a, 14));
         v.addView(h);
         list = Ui.col(a);
@@ -70,13 +70,13 @@ final class ShortcutsScreen extends Screen {
         p.setMarginEnd(Ui.dp(a, 14));
         r.addView(Ui.icon(a, Icons.res(s.icon), Theme.accent), p);
         LinearLayout c = Ui.col(a);
-        android.widget.TextView t = Ui.text(a, s.title, 18, Theme.kufi, Theme.text);
+        android.widget.TextView t = Ui.text(a, s.title, 15, Theme.kufi, Theme.text);
         t.setSingleLine(true);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         c.addView(t);
         Content.Chapter ch = content().chapter(s.target);
         String where = ch != null ? ch.book.title + (ch.title.equals(s.title) ? "" : " ‹ " + ch.title) : content().book(s.target) != null ? "كتاب كامل" : "غير موجود في النصوص الحالية";
-        android.widget.TextView w = Ui.text(a, where, 14, Theme.kufi, Theme.muted);
+        android.widget.TextView w = Ui.text(a, where, 12.5f, Theme.kufi, Theme.muted);
         w.setSingleLine(true);
         w.setEllipsize(android.text.TextUtils.TruncateAt.END);
         c.addView(w);
@@ -158,12 +158,15 @@ final class ShortcutsScreen extends Screen {
         private final View row;
         private float y0;
         private int from, to;
+        private boolean done;
 
         Drag(View row) { this.row = row; }
 
         @SuppressLint("ClickableViewAccessibility")
         @Override
         public boolean onTouch(View v, MotionEvent e) {
+            // Removing the touched row sends it a cancel; without this the list would be rebuilt inside itself.
+            if (done) return true;
             int h = row.getHeight();
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
@@ -190,8 +193,9 @@ final class ShortcutsScreen extends Screen {
                     return true;
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL:
+                    done = true;
                     if (to != from) store().shortcuts.add(to, store().shortcuts.remove(from));
-                    changed();
+                    list.post(ShortcutsScreen.this::changed);
                     return true;
             }
             return false;

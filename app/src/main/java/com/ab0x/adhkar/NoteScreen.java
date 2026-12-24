@@ -26,9 +26,9 @@ final class NoteScreen extends Screen {
     View build() {
         LinearLayout v = Ui.col(a);
         v.setPadding(Ui.dp(a, 20), Ui.dp(a, 18), Ui.dp(a, 20), Ui.dp(a, 8));
-        v.addView(Ui.text(a, "ملاحظة", 26, Theme.kufiBold, Theme.text));
+        v.addView(Ui.text(a, "ملاحظة", 26, Theme.display, Theme.text));
         Content.Page p = content().page(page);
-        if (p != null) v.addView(Ui.text(a, p.chapter.book.title + " ‹ " + p.chapter.title, 15, Theme.kufi, Theme.muted));
+        if (p != null) v.addView(Ui.text(a, p.chapter.book.title + " ‹ " + p.chapter.title, 13, Theme.kufi, Theme.muted));
         field = new EditText(a);
         field.setBackground(null);
         field.setHint("اكتب الفائدة هنا");

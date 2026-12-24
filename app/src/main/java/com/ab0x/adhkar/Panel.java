@@ -3,7 +3,6 @@ package com.ab0x.adhkar;
 import android.content.Context;
 import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -23,25 +22,29 @@ final class Panel {
     boolean open() { return layer != null; }
 
     /** Starts a new panel and returns the column to fill. */
-    LinearLayout begin(String title) {
+    LinearLayout begin(String title) { return begin(title, true); }
+
+    LinearLayout begin(String title, boolean dim) {
         close(false);
         Context c = a;
         layer = new FrameLayout(c);
-        layer.setBackgroundColor(Theme.scrim);
+        if (dim) layer.setBackgroundColor(Theme.scrim);
+        a.hideContent(true);
         layer.setOnClickListener(v -> close(true));
         layer.setContentDescription("إغلاق");
         card = Ui.col(c);
         card.setClickable(true);
-        card.setBackground(Ui.round(Theme.bg, 0));
+        card.setElevation(Ui.dp(c, 10));
+        card.setBackground(Ui.round(Theme.dark ? 0xFF1C2822 : Theme.bg, 0));
         float r = Ui.dp(c, 18);
         ((android.graphics.drawable.GradientDrawable) card.getBackground()).setCornerRadii(new float[]{r, r, 0, 0, 0, 0, r, r});
         card.setPadding(0, Ui.dp(c, 8), 0, Ui.dp(c, 8));
         if (title != null) {
-            TextView t = Ui.text(c, title, 19, Theme.kufiBold, Theme.accent);
+            TextView t = Ui.text(c, title, 16, Theme.kufiBold, Theme.accent);
             t.setPadding(Ui.dp(c, 16), Ui.dp(c, 8), Ui.dp(c, 16), Ui.dp(c, 8));
             card.addView(t, Ui.lp(Ui.MATCH, Ui.WRAP));
         }
-        ScrollView s = new ScrollView(c);
+        ScrollView s = Ui.scroll(c);
         LinearLayout body = Ui.col(c);
         s.addView(body, new FrameLayout.LayoutParams(Ui.MATCH, Ui.WRAP));
         card.addView(s, new LinearLayout.LayoutParams(Ui.MATCH, 0, 1f) {{ height = Ui.WRAP; }});
@@ -66,6 +69,7 @@ final class Panel {
 
     void close(boolean animate) {
         if (layer == null) return;
+        a.hideContent(false);
         FrameLayout l = layer;
         LinearLayout k = card;
         layer = null;
@@ -107,6 +111,4 @@ final class Panel {
         e.requestFocus();
         e.postDelayed(() -> a.getSystemService(InputMethodManager.class).showSoftInput(e, 0), 200);
     }
-
-    static void clear(ViewGroup g) { g.removeAllViews(); }
 }

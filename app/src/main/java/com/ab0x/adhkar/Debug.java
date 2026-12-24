@@ -12,8 +12,7 @@ final class Debug {
             i.removeExtra("theme");
             if (Store.get(a).theme() != t) {
                 Store.get(a).theme(t);
-                a.recreate();
-                return;
+                a.rebuild();
             }
         }
         String q = i.getStringExtra("q");

@@ -16,8 +16,8 @@ final class PickScreen extends Screen {
         ListView l = HomeScreen.list(a);
         LinearLayout h = Ui.col(a);
         h.setPadding(Ui.dp(a, 20), Ui.dp(a, 18), Ui.dp(a, 20), Ui.dp(a, 14));
-        h.addView(Ui.text(a, "إضافة مختصرات", 26, Theme.kufiBold, Theme.text));
-        h.addView(Ui.text(a, "اضغط على الفصول التي تريدها، أو على عنوان الكتاب كله.", 15, Theme.kufi, Theme.muted));
+        h.addView(Ui.text(a, "إضافة مختصرات", 26, Theme.display, Theme.text));
+        h.addView(Ui.text(a, "اضغط على الفصول التي تريدها، أو على عنوان الكتاب كله.", 13, Theme.kufi, Theme.muted));
         l.addHeaderView(h, null, false);
         IndexAdapter ad = new IndexAdapter(a, true);
         l.setAdapter(ad);

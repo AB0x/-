@@ -38,6 +38,13 @@ final class IndexAdapter extends BaseAdapter {
         return -1;
     }
 
+    private static String chapters(int n) {
+        if (n == 1) return "فصل واحد";
+        if (n == 2) return "فصلان";
+        int m = n % 100;
+        return ArabicText.digits(n) + (m >= 3 && m <= 10 ? " فصول" : m >= 11 ? " فصلًا" : " فصل");
+    }
+
     @Override public int getCount() { return rows.size(); }
     @Override public Object getItem(int i) { return rows.get(i); }
     @Override public long getItemId(int i) { return i; }
@@ -51,13 +58,13 @@ final class IndexAdapter extends BaseAdapter {
         LinearLayout r = (LinearLayout) v;
         if (r == null) {
             r = Ui.row(c);
-            TextView t = book ? Ui.text(c, "", 20, Theme.kufiBold, Theme.accent) : Ui.text(c, "", 21, Theme.naskh, Theme.text);
+            TextView t = book ? Ui.text(c, "", 16, Theme.kufiBold, Theme.accent) : Ui.text(c, "", 21, Theme.naskh, Theme.text);
             ImageView ic = Ui.icon(c, R.drawable.ic_check, Theme.accent);
             LinearLayout.LayoutParams p = Ui.lp(Ui.dp(c, 26), Ui.dp(c, 26));
             p.setMarginEnd(Ui.dp(c, 12));
             r.addView(ic, p);
             r.addView(t, Ui.grow());
-            r.addView(Ui.text(c, "", 14, Theme.kufi, Theme.muted), Ui.lp(Ui.WRAP, Ui.WRAP));
+            r.addView(Ui.text(c, "", 12.5f, Theme.kufi, Theme.muted), Ui.lp(Ui.WRAP, Ui.WRAP));
             r.setPadding(Ui.dp(c, 20), Ui.dp(c, book ? 14 : 4), Ui.dp(c, 20), Ui.dp(c, book ? 12 : 4));
             r.setMinimumHeight(Ui.dp(c, 54));
             if (book) r.setBackgroundColor(Theme.surface);
@@ -73,12 +80,10 @@ final class IndexAdapter extends BaseAdapter {
             r.setContentDescription(t.getText() + (in ? "، مضاف" : ""));
             n.setText("");
         } else {
-            ic.setVisibility(View.GONE);
-            if (book) n.setText(Store.get(c).folded(id) ? ArabicText.digits(((Content.Book) o).chapters.size()) : "");
-            else {
-                int k = ((Content.Chapter) o).pages.size();
-                n.setText(k > 1 ? ArabicText.digits(k) : "");
-            }
+            boolean folded = book && Store.get(c).folded(id);
+            ic.setVisibility(book ? View.VISIBLE : View.GONE);
+            ic.setImageResource(folded ? R.drawable.ic_unfold : R.drawable.ic_fold);
+            n.setText(folded ? chapters(((Content.Book) o).chapters.size()) : "");
         }
         return r;
     }

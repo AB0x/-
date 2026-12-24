@@ -13,6 +13,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 /** Small helpers for building screens in code. */
@@ -42,6 +43,12 @@ final class Ui {
         v.setImageTintList(ColorStateList.valueOf(color));
         v.setScaleType(ImageView.ScaleType.CENTER);
         return v;
+    }
+
+    static ScrollView scroll(Context c) {
+        ScrollView s = new ScrollView(c);
+        s.setVerticalScrollbarPosition(View.SCROLLBAR_POSITION_RIGHT);
+        return s;
     }
 
     static LinearLayout col(Context c) {
@@ -89,7 +96,7 @@ final class Ui {
             p.setMarginEnd(dp(c, 14));
             r.addView(icon(c, icon, color == Theme.text ? Theme.accent : color), p);
         }
-        r.addView(text(c, label, 17, Theme.kufi, color), grow());
+        r.addView(text(c, label, 15, Theme.kufi, color), grow());
         r.setBackground(touch(c, null, 0));
         r.setOnClickListener(l);
         return r;
@@ -97,7 +104,7 @@ final class Ui {
 
     /** Message for an empty list. */
     static TextView empty(Context c, String t) {
-        TextView v = text(c, t, 17, Theme.kufi, Theme.muted);
+        TextView v = text(c, t, 15, Theme.kufi, Theme.muted);
         v.setLineSpacing(dp(c, 6), 1f);
         v.setPadding(dp(c, 24), dp(c, 32), dp(c, 24), dp(c, 32));
         return v;

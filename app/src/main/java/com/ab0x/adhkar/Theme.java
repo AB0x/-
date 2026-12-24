@@ -10,7 +10,7 @@ final class Theme {
 
     static boolean dark;
     static int spine, onSpine, onSpineDim, spineSel, bg, surface, line, text, muted, accent, mark, scrim, danger;
-    static Typeface naskh, kufi, kufiBold;
+    static Typeface naskh, kufi, kufiBold, display;
 
     static void load(Context c) {
         int t = Store.get(c).theme();
@@ -30,8 +30,9 @@ final class Theme {
         danger = dark ? 0xFFFF9A8C : 0xFFB3261E;
         if (naskh == null) {
             naskh = Typeface.createFromAsset(c.getAssets(), "fonts/amiri.ttf");
-            kufi = new Typeface.Builder(c.getAssets(), "fonts/reemkufi.ttf").setFontVariationSettings("'wght' 450").build();
-            kufiBold = new Typeface.Builder(c.getAssets(), "fonts/reemkufi.ttf").setFontVariationSettings("'wght' 650").build();
+            kufi = new Typeface.Builder(c.getAssets(), "fonts/notokufi.ttf").setFontVariationSettings("'wght' 400").build();
+            kufiBold = new Typeface.Builder(c.getAssets(), "fonts/notokufi.ttf").setFontVariationSettings("'wght' 650").build();
+            display = new Typeface.Builder(c.getAssets(), "fonts/reemkufi.ttf").setFontVariationSettings("'wght' 650").build();
         }
     }
 }

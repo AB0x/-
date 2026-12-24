@@ -50,7 +50,7 @@ final class Rail extends ScrollView {
             if (it.primary) ic.setBackground(Ui.round(Theme.onSpine, 99999));
             else if (it.on) ic.setBackground(Ui.round(Theme.spineSel, 99999));
             b.addView(ic, Ui.lp(Ui.dp(c, it.primary ? 52 : 48), Ui.dp(c, it.primary ? 52 : 30)));
-            TextView t = Ui.text(c, it.label, 13, lit ? Theme.kufiBold : Theme.kufi, lit ? Theme.onSpine : Theme.onSpineDim);
+            TextView t = Ui.text(c, it.label, 11, lit ? Theme.kufiBold : Theme.kufi, lit ? Theme.onSpine : Theme.onSpineDim);
             t.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
             t.setMaxLines(1);
             b.addView(t, Ui.lp(Ui.WRAP, Ui.WRAP));

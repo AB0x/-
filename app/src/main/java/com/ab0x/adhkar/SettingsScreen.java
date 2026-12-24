@@ -14,7 +14,7 @@ final class SettingsScreen extends Screen {
 
     @Override
     View build() {
-        ScrollView s = new ScrollView(a);
+        ScrollView s = Ui.scroll(a);
         v = Ui.col(a);
         v.setPadding(0, Ui.dp(a, 18), 0, Ui.dp(a, 24));
         s.addView(v);
@@ -41,7 +41,7 @@ final class SettingsScreen extends Screen {
 
     private void render() {
         v.removeAllViews();
-        View t = Ui.text(a, "الإعدادات", 34, Theme.kufiBold, Theme.text);
+        View t = Ui.text(a, "الإعدادات", 34, Theme.display, Theme.text);
         t.setPadding(Ui.dp(a, 20), 0, Ui.dp(a, 20), 0);
         v.addView(t);
 
@@ -54,7 +54,7 @@ final class SettingsScreen extends Screen {
             int k = i;
             choice(n[i], store().theme() == i, () -> {
                 store().theme(k);
-                a.recreate();
+                a.rebuild();
             });
         }
 
@@ -74,7 +74,7 @@ final class SettingsScreen extends Screen {
         v.addView(Ui.item(a, R.drawable.ic_download, "نقل نصوص «حصن المؤمن»", Theme.text, x -> a.push(new ImportScreen(a))));
 
         View about = Ui.text(a, "النص المعروض: " + content().source
-                + "\nنص القرآن من مشروع quran-json (رخصة CC BY 4.0)، وقورن بنسخة ثانية فتطابقا.\nالخطان: Amiri و Reem Kufi (رخصة OFL). الأيقونات: Material Icons (رخصة Apache 2.0).\nالتطبيق يعمل دون إنترنت ولا يطلب أي إذن.\nالإصدار " + ArabicText.digits(BuildConfig.VERSION_NAME), 14, Theme.kufi, Theme.muted);
+                + "\nنص القرآن من مشروع quran-json (رخصة CC BY 4.0)، وقورن بنسخة ثانية فتطابقا.\nالخطوط: Amiri وNoto Kufi Arabic وReem Kufi (رخصة OFL). الأيقونات: Material Icons (رخصة Apache 2.0).\nالتطبيق يعمل دون إنترنت ولا يطلب أي إذن.\nالإصدار " + ArabicText.digits(BuildConfig.VERSION_NAME), 12.5f, Theme.kufi, Theme.muted);
         about.setPadding(Ui.dp(a, 20), Ui.dp(a, 24), Ui.dp(a, 20), 0);
         v.addView(about);
     }

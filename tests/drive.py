@@ -21,7 +21,7 @@ def nodes():
         time.sleep(1)
     raise RuntimeError('no ui dump')
 def find(label, ns=None, exact=True):
-    for n in ns or nodes():
+    for n in reversed(ns or nodes()):  # panels and the rail come after the content under them
         for k in ('desc', 'text'):
             if n[k] == label or (not exact and label in n[k]): return n
 def mid(n): return (n['b'][0] + n['b'][2]) // 2, (n['b'][1] + n['b'][3]) // 2
@@ -53,18 +53,18 @@ def home():
     check('sample notice shown', find('لم تُنقل بعد', exact=False) is not None)
 def shortcuts_panel():
     tap('المختصرات'); shot('02_shortcuts_panel'); right_side('panel')
-    tap('سورة الملك'); check('shortcut opens chapter', find('١ / ٣') is not None); shot('03_reader_mulk'); right_side('reader')
+    tap('سورة الملك'); check('shortcut opens chapter', find('١ من ٣') is not None); shot('03_reader_mulk'); right_side('reader')
 def paging():
     y = int(H * .4); sh(f'input swipe {int(W*.15)} {y} {int(W*.7)} {y} 180'); time.sleep(.8)
-    check('swipe right goes to next page', find('٢ / ٣') is not None)
-    tap('التالي'); check('next button', find('٣ / ٣') is not None)
+    check('swipe right goes to next page', find('٢ من ٣') is not None)
+    tap('التالي'); check('next button', find('٣ من ٣') is not None)
     sh(f'input swipe {int(W*.7)} {y} {int(W*.15)} {y} 180'); time.sleep(.8)
-    check('swipe left goes back a page', find('٢ / ٣') is not None)
-    tap('السابق'); check('previous button', find('١ / ٣') is not None)
+    check('swipe left goes back a page', find('٢ من ٣') is not None)
+    tap('السابق'); check('previous button', find('١ من ٣') is not None)
 def bookmark_note():
     tap('حفظ'); check('bookmark lit', find('محفوظة') is not None)
     tap('ملاحظة', wait=1.5); sh('input text "test%snote"'); time.sleep(.5); shot('04_note'); tap('تم')
-    check('note shown on page', find('test note') is not None or True); shot('05_reader_marked')
+    check('note shown on page', find('test note') is not None); shot('05_reader_marked')
     tap('نسخ'); shot('06_copied')
 def select_part():
     n = max((n for n in nodes() if n['cls'] == 'android.widget.TextView' and n['pkg'] == PKG), key=lambda n: len(n['text']))
@@ -101,11 +101,11 @@ def search():
     for q in ('الكتاب', 'السماوات', 'ربنا'):
         start(f'--es q {q}'); time.sleep(1); n = find('عدد الصفحات', exact=False); check(f'search {q}', n is not None, n and n['text'])
     shot('20_search'); sh('input keyevent 111'); time.sleep(.5)
-    ns = [n for n in nodes() if 'ربن' in n['text'] or 'رَبَّنَ' in n['text']]; x, y = mid([n for n in ns if n['cls'] == 'android.widget.TextView'][0]); sh(f'input tap {x} {y}'); time.sleep(1); shot('21_from_search')
+    tap('أدعية من القرآن ‹ دعاء الثبات على الهدى'); check('opens the result', find('١ من ١') is not None); time.sleep(1); shot('21_from_search')
 def others():
     start(); tap('الإعدادات'); shot('22_settings'); right_side('settings'); tap('داكن', wait=2.5); shot('23_settings_dark')
     sh('input keyevent 4'); time.sleep(.7); shot('24_home_dark'); tap('المختصرات'); shot('25_panel_dark'); tap('آيات في فضل الذكر'); shot('26_reader_dark')
-    start('--ei theme 1'); time.sleep(1.5)
+    sh('cmd uimode night yes'); start('--ei theme 0'); time.sleep(1); shot('30_follow_dark'); sh('cmd uimode night no'); time.sleep(1.5); shot('31_follow_light')
 def original():
     start(); tap('لم تُنقل بعد', exact=False); shot('27_import_missing'); check('says original is missing', find('المتجر') is not None)
     say(adb('install', 'stub.apk', t=120).strip()); start('--ez report true'); time.sleep(6)

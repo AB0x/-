@@ -37,6 +37,7 @@ final class SearchScreen extends Screen {
 
     @Override
     View build() {
+        String had = field == null ? "" : field.getText().toString();
         LinearLayout v = Ui.col(a);
         ListView l = HomeScreen.list(a);
         l.setStackFromBottom(false);
@@ -51,7 +52,7 @@ final class SearchScreen extends Screen {
                 TextView t = Ui.text(a, h.text, 20, Theme.naskh, Theme.text);
                 t.setMaxLines(3);
                 r.addView(t);
-                r.addView(Ui.text(a, h.p.chapter.book.title + " ‹ " + h.p.chapter.title, 14, Theme.kufi, Theme.muted));
+                r.addView(Ui.text(a, h.p.chapter.book.title + " ‹ " + h.p.chapter.title, 12.5f, Theme.kufi, Theme.muted));
                 return r;
             }
         };
@@ -61,10 +62,11 @@ final class SearchScreen extends Screen {
             a.push(new ReaderScreen(a, hits.get(i).p, field.getText().toString()));
         });
         v.addView(l, new LinearLayout.LayoutParams(Ui.MATCH, 0, 1f));
-        info = Ui.text(a, "", 14, Theme.kufi, Theme.muted);
+        info = Ui.text(a, "", 12.5f, Theme.kufi, Theme.muted);
         info.setPadding(Ui.dp(a, 20), Ui.dp(a, 6), Ui.dp(a, 20), Ui.dp(a, 2));
         v.addView(info, Ui.lp(Ui.MATCH, Ui.WRAP));
         field = new EditText(a);
+        field.setText(had);
         field.setHint("ابحث في الأذكار");
         field.setHintTextColor(Theme.muted);
         field.setTextColor(Theme.text);
