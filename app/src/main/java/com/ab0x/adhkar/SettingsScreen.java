@@ -75,10 +75,10 @@ final class SettingsScreen extends Screen {
 
         if (!content().keyText.isEmpty()) v.addView(Ui.item(a, R.drawable.ic_s_book, "رموز مصادر الأحاديث", Theme.text, x -> {
             LinearLayout b = a.panel.begin(content().keyTitle);
-            android.widget.TextView k = Ui.text(a, content().keyText, 19, Theme.naskh, Theme.text);
-            k.setTextIsSelectable(true);
-            k.setPadding(Ui.dp(a, 16), 0, Ui.dp(a, 16), Ui.dp(a, 8));
-            b.addView(k);
+            android.widget.TextView m = Ui.text(a, content().keyText, 19, Theme.naskh, Theme.text);
+            m.setTextIsSelectable(true);
+            m.setPadding(Ui.dp(a, 16), 0, Ui.dp(a, 16), Ui.dp(a, 8));
+            b.addView(m);
         }));
 
         View about = Ui.text(a, "النص المعروض: " + content().source
