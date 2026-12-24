@@ -17,7 +17,9 @@ def nodes():
             for e in ET.fromstring(x).iter('node'):
                 b = list(map(int, re.findall(r'\d+', e.get('bounds'))))
                 r.append(dict(text=e.get('text'), desc=e.get('content-desc'), b=b, click=e.get('clickable') == 'true', cls=e.get('class'), pkg=e.get('package')))
-            return r
+            w = [n for n in r if n['text'] == 'Wait' and n['pkg'] == 'android']  # a slow emulator, not the app
+            if not w: return r
+            x, y = mid(w[0]); sh(f'input tap {x} {y}')
         time.sleep(1)
     raise RuntimeError('no ui dump')
 def find(label, ns=None, exact=True):
@@ -114,7 +116,7 @@ def original():
     tap('لم تُنقل بعد', exact=False); shot('28_import'); tap('إرسال', wait=4); shot('29_share_sheet'); sh('input keyevent 4')
 
 say('screen', W, H, adb('install', '-r', 'app/build/outputs/apk/debug/app-debug.apk', t=180).strip())
-sh('settings put secure immersive_mode_confirmations confirmed')
+sh('settings put secure immersive_mode_confirmations confirmed; settings put global hide_error_dialogs 1'); time.sleep(20); start(); sh('input keyevent 4')
 for f in (home, shortcuts_panel, paging, bookmark_note, select_part, font, edit_shortcuts, add_from_reader, lists, search, others, original): step(f)
 c = sh('logcat -d -b crash'); open(f'{OUT}/crash.txt', 'w').write(c); check('no crash', PKG not in c)
 say('FAILS', fails)
