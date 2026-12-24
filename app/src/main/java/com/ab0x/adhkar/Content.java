@@ -18,10 +18,11 @@ import java.util.Map;
 /** The book: kitab -> bab -> pages. Texts are shown exactly as stored; nothing here edits them. */
 final class Content {
     static final class Page {
-        String no, body, notes;
+        String no, title, sub, body, notes;
         Chapter chapter;
         int index;
         String id() { return chapter.id + "#" + index; }
+        String heading() { return title.isEmpty() ? chapter.title : title; }
     }
 
     static final class Chapter {
@@ -39,7 +40,7 @@ final class Content {
     static final class Suggested { String target, title, icon; }
 
     boolean sample;
-    String source = "";
+    String source = "", keyTitle = "", keyText = "";
     final List<Book> books = new ArrayList<>();
     final List<Chapter> chapters = new ArrayList<>();
     final List<Suggested> suggested = new ArrayList<>();
@@ -67,11 +68,16 @@ final class Content {
         }
     }
 
+    /** Call after an import so the next reader sees the new book. */
+    static synchronized void reload() { cached = null; }
+
     static Content parse(String json) throws Exception {
         JSONObject o = new JSONObject(json);
         Content r = new Content();
         r.sample = o.optBoolean("sample");
         r.source = o.optString("source");
+        r.keyTitle = o.optString("keyTitle");
+        r.keyText = o.optString("keyText");
         JSONArray bs = o.getJSONArray("books");
         for (int i = 0; i < bs.length(); i++) {
             JSONObject b = bs.getJSONObject(i);
@@ -93,6 +99,8 @@ final class Content {
                     JSONObject p = ps.getJSONObject(k);
                     Page pg = new Page();
                     pg.no = p.optString("no");
+                    pg.title = p.optString("title");
+                    pg.sub = p.optString("sub");
                     pg.body = p.getString("body");
                     pg.notes = p.optString("notes");
                     pg.chapter = ch;

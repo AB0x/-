@@ -114,13 +114,35 @@ def other_sizes():
     sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); start(); time.sleep(1); shot('34_landscape'); sh('settings put system user_rotation 0'); time.sleep(1)
 def original():
     start(); tap('لم تُنقل بعد', exact=False); shot('27_import_missing'); check('says original is missing', find('المتجر') is not None)
-    say(adb('install', 'stub.apk', t=120).strip()); start('--ez report true'); time.sleep(6)
-    say(sh('logcat -d -s ADHKAR')); r = sh(f'run-as {PKG} cat cache/share/hisn-almumin-report.txt'); open(f'{OUT}/report.txt', 'w', encoding='utf-8').write(r)
-    check('report built', r.startswith('ADHKAR REPORT 1') and 'assets/content.json' in r, len(r))
-    tap('لم تُنقل بعد', exact=False); shot('28_import'); tap('إرسال', wait=4); shot('29_share_sheet'); sh('input keyevent 4')
+    say(adb('install', 'stub.apk', t=120).strip())
+    sh(f'am force-stop {PKG}'); sh('logcat -c'); sh(f'am start -W -n {PKG}/com.ab0x.adhkar.MainActivity')  # opening the app is all the user does
+    for _ in range(20):
+        if find('اكتمل نقل «حصن المؤمن»'): break
+        time.sleep(1)
+    shot('28_imported'); check('import runs by itself', find('اكتمل نقل «حصن المؤمن»') is not None); say(sh('logcat -d -s ADHKAR'))
+    import json, sqlite3
+    c = json.loads(adb('exec-out', 'run-as', PKG, 'cat', 'files/content.json', raw=True).decode('utf-8'))
+    got = {int(p['no']): (p['title'], p['body'], p['notes'], int(h['id'][1:]), h['title'], b['title']) for b in c['books'] for h in b['chapters'] for p in h['pages']}
+    d = sqlite3.connect('tests/stub/src/main/assets/hisnulmumin.sqlite')
+    want = {r[0]: r[1:] for r in d.execute("select c.id, c.title, c.content, ifnull(c.footnote,''), c.category_id, k.name, k.section from contents c join category k on k.id=c.category_id")}
+    bad = [i for i in want if i not in got or got[i][:5] != want[i][:5]]
+    check('every page identical to the source', len(got) == len(want) == 383 and not bad, (len(got), bad[:5]))
+    import re as r2
+    heads = dict(r2.findall(r'name="header(\d+)">([^<]*)<', open('tests/stub/src/main/res/values/strings.xml', encoding='utf-8').read()))
+    wrong = [i for i in want if got[i][5] != heads[str(int(want[i][5]))]]
+    check('every chapter under its own book', not wrong, wrong[:5])
+    tap('تم'); shot('35_book_index'); check('notice gone', find('لم تُنقل بعد', exact=False) is None); right_side('book index')
+    tap('المختصرات'); shot('36_book_shortcuts'); t = texts(); check('new shortcuts', 'أذكار الصباح والمساء' in t and 'أذكار الصلاة' in t and 'أذكار النوم' in t, t)
+    tap('أذكار الصلاة'); time.sleep(.5); shot('37_book_section'); check('book shortcut opens its section', find('3- أذكار الركوع') is not None or find('كتاب أذكار الصلاة') is not None)
+    tap('3- أذكار الركوع'); shot('38_book_page'); tap('رجوع')
+    tap('الإعدادات'); [sh(f'input swipe {W//3} {int(H*.8)} {W//3} {int(H*.2)} 150') for _ in range(2)]; time.sleep(1); shot('39_settings_end'); tap('رموز مصادر الأحاديث'); shot('40_symbols'); sh('input keyevent 4'); time.sleep(.5)
+    adb('uninstall', 'com.alburaawi.hisnulmumin'); start(); check('texts stay after removing the original', find('ترجمة المؤلف') is not None)
+def old_report():
+    say(adb('install', 'stub.apk', t=120).strip()); start('--ez report true'); time.sleep(5)
+    r = sh(f'run-as {PKG} cat cache/share/hisn-almumin-report.txt'); check('report built', 'contents rows=383' in r, len(r))
 
 say('screen', W, H, adb('install', '-r', 'app/build/outputs/apk/debug/app-debug.apk', t=180).strip())
 sh('settings put secure immersive_mode_confirmations confirmed; settings put global hide_error_dialogs 1'); time.sleep(20); start(); sh('input keyevent 4')
-for f in (home, shortcuts_panel, paging, bookmark_note, select_part, font, edit_shortcuts, add_from_reader, lists, search, others, other_sizes, original): step(f)
+for f in (home, shortcuts_panel, paging, bookmark_note, select_part, font, edit_shortcuts, add_from_reader, lists, search, others, other_sizes, original, old_report): step(f)
 c = sh('logcat -d -b crash'); open(f'{OUT}/crash.txt', 'w').write(c); check('no crash', PKG not in c)
 say('FAILS', fails)

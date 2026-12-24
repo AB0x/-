@@ -71,10 +71,19 @@ final class SettingsScreen extends Screen {
         }));
 
         head("النصوص");
-        v.addView(Ui.item(a, R.drawable.ic_download, "نقل نصوص «حصن المؤمن»", Theme.text, x -> a.push(new ImportScreen(a))));
+        v.addView(Ui.item(a, R.drawable.ic_download, content().sample ? "نقل نصوص «حصن المؤمن»" : "إعادة نقل النصوص من الأصل", Theme.text, x -> a.push(new ImportScreen(a))));
+
+        if (!content().keyText.isEmpty()) v.addView(Ui.item(a, R.drawable.ic_s_book, "رموز مصادر الأحاديث", Theme.text, x -> {
+            LinearLayout b = a.panel.begin(content().keyTitle);
+            android.widget.TextView k = Ui.text(a, content().keyText, 19, Theme.naskh, Theme.text);
+            k.setTextIsSelectable(true);
+            k.setPadding(Ui.dp(a, 16), 0, Ui.dp(a, 16), Ui.dp(a, 8));
+            b.addView(k);
+        }));
 
         View about = Ui.text(a, "النص المعروض: " + content().source
-                + "\nنص القرآن من مشروع quran-json (رخصة CC BY 4.0)، وقورن بنسخة ثانية فتطابقا.\nالخطوط: Amiri وNoto Kufi Arabic وReem Kufi (رخصة OFL). الأيقونات: Material Icons (رخصة Apache 2.0).\nالتطبيق يعمل دون إنترنت ولا يطلب أي إذن.\nالإصدار " + ArabicText.digits(BuildConfig.VERSION_NAME), 12.5f, Theme.kufi, Theme.muted);
+                + (content().sample ? "\nنص القرآن من مشروع quran-json (رخصة CC BY 4.0)، وقورن بنسخة ثانية فتطابقا." : "")
+                + "\nالخطوط: Amiri وNoto Kufi Arabic وReem Kufi (رخصة OFL). الأيقونات: Material Icons (رخصة Apache 2.0).\nالتطبيق يعمل دون إنترنت ولا يطلب أي إذن.\nالإصدار " + ArabicText.digits(BuildConfig.VERSION_NAME), 12.5f, Theme.kufi, Theme.muted);
         about.setPadding(Ui.dp(a, 20), Ui.dp(a, 24), Ui.dp(a, 20), 0);
         v.addView(about);
     }

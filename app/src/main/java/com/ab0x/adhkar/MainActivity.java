@@ -60,6 +60,49 @@ public class MainActivity extends Activity {
         show(0);
         if (b == null) handle(getIntent());
         Launcher.sync(this);
+        if (Content.get(this).sample && Original.installed(this)) importBook();
+    }
+
+    private boolean importing;
+
+    /** Copies the book from the original app. Runs by itself the first time the original is found on the phone. */
+    void importBook() {
+        if (importing) return;
+        importing = true;
+        say("يجري نقل نصوص «حصن المؤمن»…", null, null);
+        new Thread(() -> {
+            BookImport.Result r = null;
+            Throwable err = null;
+            try {
+                r = BookImport.run(getApplicationContext());
+            } catch (Throwable e) {
+                err = e;
+                android.util.Log.e("ADHKAR", "IMPORT FAILED", e);
+            }
+            BookImport.Result ok = r;
+            Throwable bad = err;
+            runOnUiThread(() -> {
+                importing = false;
+                if (isDestroyed()) return;
+                if (ok == null) {
+                    say("لم يكتمل النقل، ولم يتغير شيء: " + bad.getMessage(), null, null);
+                    return;
+                }
+                Content.reload();
+                Store.get(this).afterImport(Content.get(this));
+                Launcher.sync(this);
+                while (stack.size() > 1) stack.pop().onHide();
+                rebuild();
+                ((HomeScreen) top()).open(HomeScreen.INDEX, null);
+                LinearLayout b = panel.begin("اكتمل نقل «حصن المؤمن»");
+                TextView t = Ui.text(this, "الصفحات: " + ArabicText.digits(ok.pages) + "\nالفصول: " + ArabicText.digits(ok.chapters) + "\nالكتب: " + ArabicText.digits(ok.books)
+                        + "\n\nقورنت كل صفحة بالأصل فطابقته حرفًا بحرف. يمكنك الآن الاستغناء عن التطبيق الأصلي."
+                        + (ok.named ? "" : "\n\nتعذّر التأكد من أسماء الكتب، فظهرت مرقّمة."), 15, Theme.kufi, Theme.text);
+                t.setPadding(Ui.dp(this, 16), 0, Ui.dp(this, 16), Ui.dp(this, 12));
+                b.addView(t);
+                panel.footer(Ui.item(this, R.drawable.ic_check, "تم", Theme.accent, v -> panel.close(true)));
+            });
+        }).start();
     }
 
     /** Applies a theme change in place, so the user stays on the same screen. */
@@ -228,6 +271,7 @@ public class MainActivity extends Activity {
         Content c = Content.get(this);
         Content.Chapter ch = c.chapter(target);
         if (ch != null) push(new ReaderScreen(this, ch.pages.get(0), null));
+        else if (c.book(target) != null && c.book(target).chapters.size() == 1) push(new ReaderScreen(this, c.book(target).chapters.get(0).pages.get(0), null));
         else if (c.book(target) != null) home(HomeScreen.INDEX, target);
         else say("هذا الفصل غير موجود في النصوص الحالية", null, null);
     }

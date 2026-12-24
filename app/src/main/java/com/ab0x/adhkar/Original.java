@@ -11,7 +11,6 @@ import android.util.TypedValue;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -42,14 +41,6 @@ final class Original {
         File d = new File(c.getCacheDir(), "share");
         d.mkdirs();
         return d;
-    }
-
-    static File copy(Context c) throws Exception {
-        File out = new File(dir(c), "hisn-almumin.apk");
-        try (InputStream in = new FileInputStream(c.getPackageManager().getApplicationInfo(PKG, 0).sourceDir); OutputStream o = new FileOutputStream(out)) {
-            pipe(in, o);
-        }
-        return out;
     }
 
     /** A small text file: which files hold the texts, and a few lines of each. */

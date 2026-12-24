@@ -100,7 +100,7 @@ final class ReaderScreen extends Screen implements SwipeFrame.Listener {
     }
 
     static String asText(Content.Page p) {
-        StringBuilder b = new StringBuilder(p.chapter.title).append("\n\n").append(p.body);
+        StringBuilder b = new StringBuilder(p.heading()).append("\n\n").append(p.body);
         if (!p.notes.isEmpty()) b.append("\n\n").append(p.notes);
         return b.toString();
     }
@@ -135,11 +135,18 @@ final class ReaderScreen extends Screen implements SwipeFrame.Listener {
         LinearLayout v = Ui.col(a);
         v.setPadding(Ui.dp(a, 20), Ui.dp(a, 22), Ui.dp(a, 18), Ui.dp(a, 28));
 
-        title = Ui.text(a, page.chapter.title, 22, Theme.display, Theme.accent);
+        title = Ui.text(a, page.heading(), 22, Theme.display, Theme.accent);
         title.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
         LinearLayout.LayoutParams p = Ui.lp(Ui.MATCH, Ui.WRAP);
         p.bottomMargin = Ui.dp(a, 16);
         v.addView(title, p);
+        if (!page.sub.isEmpty()) {
+            TextView u = Ui.text(a, page.sub, 19, Theme.naskh, Theme.accent);
+            u.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+            LinearLayout.LayoutParams l = Ui.lp(Ui.MATCH, Ui.WRAP);
+            l.bottomMargin = Ui.dp(a, 16);
+            v.addView(u, l);
+        }
 
         text = Ui.text(a, styled(page.body), size, Theme.naskh, Theme.text);
         text.setTextIsSelectable(true);

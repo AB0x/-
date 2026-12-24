@@ -70,6 +70,15 @@ final class Store {
         saveShortcuts();
     }
 
+    /** After an import: keep what still points somewhere, drop the rest. */
+    void afterImport(Content c) {
+        shortcuts.removeIf(s -> c.chapter(s.target) == null && c.book(s.target) == null);
+        if (shortcuts.isEmpty()) resetShortcuts(c);
+        else saveShortcuts();
+        bookmarks.removeIf(b -> c.page(b) == null);
+        saveBookmarks();
+    }
+
     void saveShortcuts() {
         JSONArray a = new JSONArray();
         try {

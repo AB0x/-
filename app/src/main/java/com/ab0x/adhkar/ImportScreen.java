@@ -26,7 +26,7 @@ final class ImportScreen extends Screen {
         v.addView(Ui.text(a, "نصوص «حصن المؤمن»", 26, Theme.display, Theme.text));
         boolean in = Original.installed(a);
         String t = "تُنقل النصوص حرفًا بحرف من التطبيق الأصلي المثبّت على هذا الجوال، دون إعادة كتابة.\n\n" + (in
-                ? "التطبيق الأصلي موجود على هذا الجوال.\n\n١. اضغط «إرسال» على اليمين.\n٢. اختر Claude وأرسل الملف في محادثة هذا التطبيق.\n٣. يصلك بعدها تحديث ينقل النصوص كلها.\n\nالملف نصي صغير يصف طريقة تخزين النصوص في التطبيق الأصلي، مع أسطر قليلة منها. لا يحوي شيئًا من بياناتك."
+                ? "التطبيق الأصلي موجود على هذا الجوال. اضغط «نقل» على اليمين.\n\nبعد النقل تُقارن كل صفحة بالأصل، ولا تُستعمل النصوص إلا إذا طابقته كلها.\n\nإن لم يكتمل النقل، فاضغط «وصف» وأرسل الملف إلى Claude."
                 : "التطبيق الأصلي غير مثبّت على هذا الجوال. ثبّته من متجر Play ثم ارجع إلى هنا.");
         View b = Ui.text(a, t, 15, Theme.kufi, Theme.text);
         ((android.widget.TextView) b).setLineSpacing(Ui.dp(a, 5), 1f);
@@ -43,8 +43,8 @@ final class ImportScreen extends Screen {
     List<Rail.Item> rail() {
         if (!Original.installed(a)) return Arrays.asList(back(), new Rail.Item(R.drawable.ic_download, "المتجر", this::store_).primary());
         return Arrays.asList(back(),
-                new Rail.Item(R.drawable.ic_download, "نسخة كاملة", () -> send(true)),
-                new Rail.Item(R.drawable.ic_send, "إرسال", () -> send(false)).primary());
+                new Rail.Item(R.drawable.ic_send, "وصف", this::send),
+                new Rail.Item(R.drawable.ic_download, "نقل", a::importBook).primary());
     }
 
     private void store_() {
@@ -55,13 +55,13 @@ final class ImportScreen extends Screen {
         }
     }
 
-    private void send(boolean whole) {
+    private void send() {
         if (busy) return;
         busy = true;
         a.say("يجري تجهيز الملف…", null, null);
         new Thread(() -> {
             try {
-                File f = whole ? Original.copy(a) : Original.report(a);
+                File f = Original.report(a);
                 a.runOnUiThread(() -> {
                     busy = false;
                     Uri u = FileShare.uri(a, f);

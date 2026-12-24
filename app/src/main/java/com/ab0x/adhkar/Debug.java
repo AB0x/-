@@ -26,7 +26,7 @@ final class Debug {
             i.removeExtra("report");
             new Thread(() -> {
                 try {
-                    android.util.Log.i("ADHKAR", "REPORT " + Original.report(a).getPath() + " apk " + Original.copy(a).length());
+                    android.util.Log.i("ADHKAR", "REPORT " + Original.report(a).getPath());
                 } catch (Throwable e) {
                     android.util.Log.e("ADHKAR", "REPORT FAILED", e);
                 }

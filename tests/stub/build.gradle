@@ -1,0 +1,16 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'test.stub'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.alburaawi.hisnulmumin'
+        minSdk 26
+        targetSdk 26
+        versionCode 9
+        versionName '1.0.9'
+    }
+    lint { checkReleaseBuilds false }
+}

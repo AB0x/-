@@ -4,3 +4,6 @@ app/build/
 local.properties
 .idea/
 *.iml
+tests/stub/src/main/assets/
+tests/stub/src/main/res/
+tests/stub/build/

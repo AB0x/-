@@ -14,3 +14,8 @@ dependencyResolutionManagement {
 }
 rootProject.name = 'Adhkar'
 include ':app'
+// Stand-in for the original app, only for the emulator test. Its texts are placeholders.
+if (System.getenv('ADHKAR_TEST')) {
+    include ':stub'
+    project(':stub').projectDir = file('tests/stub')
+}
