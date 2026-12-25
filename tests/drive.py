@@ -53,7 +53,7 @@ def right_side(where):
 top_y = {}
 def order_on_bar(name, want):
     ns = nodes(); ys = [mid(find(w, ns))[1] for w in want]; top_y[name] = ys[0]
-    check(f'bar order on {name}', ys == sorted(ys), ys)
+    check(f'bar order on {name}', ys == sorted(ys), ys); check(f'button names shown on {name}', all(any(n['text'] == w and n['b'][0] > W * .75 for n in ns) for w in want))
 def home():
     start(); shot('01_home'); right_side('home'); order_on_bar('home', ['المختصرات', 'الفهرس', 'المحفوظات', 'الملاحظات', 'بحث', 'الإعدادات'])
     check('sample notice shown', find('لم تُنقل بعد', exact=False) is not None)

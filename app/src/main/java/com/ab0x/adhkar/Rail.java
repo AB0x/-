@@ -64,8 +64,8 @@ final class Rail extends ScrollView {
         Paint p = new Paint();
         p.setTypeface(Theme.kufiBold);
         p.setTextSize(100);
-        float room = width - 4, one = p.measureText("المختصرات") / 100f, k = getResources().getConfiguration().fontScale;
-        label = Math.min(11.5f, room / one / k);
+        float wide = width - 4, one = p.measureText("المختصرات") / 100f, k = getResources().getConfiguration().fontScale;
+        label = Math.min(11.5f, wide / one / k);
         if (label < 8.5f) label = 0;
         tight = room > 0 && Ui.dp(getContext(), group() + 16) > room; // a phone on its side: icons alone fit
         if (tight) label = 0;

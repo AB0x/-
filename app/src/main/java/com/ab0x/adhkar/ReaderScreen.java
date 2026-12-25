@@ -136,6 +136,8 @@ final class ReaderScreen extends Screen implements SwipeFrame.Listener {
             if (t == null) continue;
             Theme.ink(t);
             t.setText(t.getText()); // selectable text keeps an old drawing unless it is set again
+            // A leftover cursor would make the page jump to it on the next draw.
+            if (t.getText() instanceof android.text.Spannable) android.text.Selection.removeSelection((android.text.Spannable) t.getText());
         }
     }
 
