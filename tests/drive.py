@@ -96,7 +96,7 @@ def customise():
     check('thickness slider darkens the letters', c > a * 1.12, (round(a, 4), round(c, 4))); check('thicker, not bigger', before == after, (list(before.values()), list(after.values())))
     tap('خط أعرض'); shot('08c_wide_face'); tap('خط أميري')
     tap('الشريط'); shot('08d_custom_bar'); w0 = find('النص')['b']; slide('عرض الشريط', 0); shot('08e_slim'); w1 = find('النص')['b']; slide('عرض الشريط', 1); slide('حجم الأيقونات', 1); shot('08f_wide'); w2 = find('النص')['b']
-    check('bar width follows the slider', w1[2] - w1[0] < w0[2] - w0[0] < w2[2] - w2[0], (w0, w1, w2)); slide('ارتفاع الأزرار', .6); shot('08g_lift'); check('buttons lift', find('النص')['b'][1] < w2[1] - 100)
+    check('bar width follows the slider', w1[2] - w1[0] < w0[2] - w0[0] < w2[2] - w2[0], (w0, w1, w2)); c0 = find('عرض الشريط', [n for n in nodes() if n['cls'] == 'android.widget.SeekBar'])['b']; check('card stays on screen beside a wide bar', c0[0] >= 40 and c0[2] <= w2[0], c0); slide('ارتفاع الأزرار', .6); shot('08g_lift'); check('buttons lift', find('النص')['b'][1] < w2[1] - 100)
     tap('الألوان'); shot('08h_colours'); tap('فجر'); shot('08i_dawn'); tap('استعادة الشكل الأول', wait=1.5); shot('08j_reset'); tap('تم'); time.sleep(.6); shot('08k_after')
     check('back to reading', find('نسخ') is not None and find('الفهرس') is not None)
 def pearl():

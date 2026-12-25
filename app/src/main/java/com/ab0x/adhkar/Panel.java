@@ -54,8 +54,7 @@ final class Panel {
         s.addView(body, new FrameLayout.LayoutParams(Ui.MATCH, Ui.WRAP));
         card.addView(s, new LinearLayout.LayoutParams(Ui.MATCH, 0, 1f) {{ height = Ui.WRAP; }});
         pad();
-        int full = host.getWidth() > 0 ? host.getWidth() : a.getResources().getDisplayMetrics().widthPixels;
-        int w = Math.min(Ui.dp(c, 320), full - layer.getPaddingLeft() - layer.getPaddingRight() - Ui.dp(c, 14));
+        int w = width();
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(w, Ui.WRAP, Gravity.BOTTOM | Gravity.RIGHT);
         p.bottomMargin = p.topMargin = Ui.dp(c, 10);
         layer.addView(card, p);
@@ -69,11 +68,20 @@ final class Panel {
 
     /** Keeps the card clear of the strip, the system bars and the keyboard. */
     void pad() {
-        if (layer != null) layer.setPadding(a.insL, a.insT, a.barSpace(), a.insB);
+        if (layer == null) return;
+        layer.setPadding(a.insL, a.insT, a.barSpace(), a.insB);
+        if (card.getLayoutParams() == null) return;
+        card.getLayoutParams().width = width();
+        card.requestLayout();
     }
 
     boolean customizing() { return customizing; }
     void customizing(boolean v) { customizing = v; }
+
+    private int width() {
+        int full = host.getWidth() > 0 ? host.getWidth() : a.getResources().getDisplayMetrics().widthPixels;
+        return Math.min(Ui.dp(a, 320), full - layer.getPaddingLeft() - layer.getPaddingRight() - Ui.dp(a, 14));
+    }
 
     /** Runs once, when this panel goes away for any reason. */
     void onClose(Runnable r) { closed = r; }
