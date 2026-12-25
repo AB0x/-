@@ -209,6 +209,16 @@ final class ReaderScreen extends Screen implements SwipeFrame.Listener {
         path.setText(page.chapter.book.title + " ‹ " + page.chapter.title);
     }
 
+    /** Brackets and ayah signs: green, and kept fine when the letters are thickened, or their inside would fill up. */
+    private static final class Mark extends ForegroundColorSpan {
+        Mark() { super(Theme.accent); }
+        @Override
+        public void updateDrawState(android.text.TextPaint p) {
+            super.updateDrawState(p);
+            p.setStrokeWidth(Math.min(p.getStrokeWidth(), p.getTextSize() * 0.012f));
+        }
+    }
+
     /** Colour only: ﴿ ﴾ and ayah signs in green, search matches highlighted. The characters stay as stored. */
     private CharSequence styled(String s) {
         SpannableString r = new SpannableString(s);
@@ -217,7 +227,7 @@ final class ReaderScreen extends Screen implements SwipeFrame.Listener {
             if (c != '\uFD3F' && c != '\uFD3E' && c != '\u06DD') continue;
             int e = i + 1;
             while (c == '\u06DD' && e < s.length() && s.charAt(e) >= '\u0660' && s.charAt(e) <= '\u0669') e++;
-            r.setSpan(new ForegroundColorSpan(Theme.accent), i, e, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            r.setSpan(new Mark(), i, e, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         if (query != null) for (int[] m : ArabicText.find(s, ArabicText.forms(s), query))
             r.setSpan(new BackgroundColorSpan(Theme.mark), m[0], m[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);

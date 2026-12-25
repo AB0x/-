@@ -59,7 +59,8 @@ final class SwipeFrame extends FrameLayout {
                 float dx = Math.abs(e.getX() - x0), dy = Math.abs(e.getY() - y0);
                 if (dx > slop && dx > dy * 1.8f && !selecting(this)) {
                     dragging = true;
-                    x0 = e.getX();
+                    x0 += Math.signum(e.getX() - x0) * slop; // a quick flick may arrive as one big step: count all of it
+                    if (vt != null) vt.addMovement(e);
                     return true;
                 }
         }
@@ -81,7 +82,7 @@ final class SwipeFrame extends FrameLayout {
             case MotionEvent.ACTION_CANCEL:
                 if (dragging && !scaling && v != null) {
                     vt.computeCurrentVelocity(1000);
-                    float dx = v.getTranslationX(), vx = vt.getXVelocity(), min = 500 * getResources().getDisplayMetrics().density;
+                    float dx = e.getX() - x0, vx = vt.getXVelocity(), min = 500 * getResources().getDisplayMetrics().density;
                     boolean go = e.getActionMasked() == MotionEvent.ACTION_UP
                             && (Math.abs(dx) > getWidth() * 0.3f || (Math.abs(vx) > min && Math.signum(vx) == Math.signum(dx)));
                     if (!go || !l.turn(dx > 0 ? 1 : -1)) v.animate().translationX(0).setDuration(150).start();

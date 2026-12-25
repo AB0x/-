@@ -58,6 +58,11 @@ final class Ui {
         v.setVerticalFadingEdgeEnabled(true);
         v.setFadingEdgeLength(dp(v.getContext(), 22));
         v.setScrollBarStyle(View.SCROLLBARS_OUTSIDE_OVERLAY);
+        v.setScrollBarSize(dp(v.getContext(), 3));
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            GradientDrawable t = round(Theme.accent & 0x00FFFFFF | 0x66000000, dp(v.getContext(), 2));
+            v.setVerticalScrollbarThumbDrawable(t);
+        }
     }
 
     static LinearLayout col(Context c) {

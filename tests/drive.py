@@ -67,6 +67,8 @@ def paging():
     tap('التالي'); check('next button', find('٣ من ٣') is not None)
     sh(f'input swipe {int(W*.7)} {y} {int(W*.15)} {y} 180'); time.sleep(.8)
     check('swipe left goes back a page', find('٢ من ٣') is not None)
+    for ms in (60, 90, 120): sh(f'input swipe {int(W*.15)} {y} {int(W*.6)} {y} {ms}'); time.sleep(.7); sh(f'input swipe {int(W*.6)} {y} {int(W*.15)} {y} {ms}'); time.sleep(.7)
+    check('quick flicks all count', find('٢ من ٣') is not None)
     tap('السابق'); check('previous button', find('١ من ٣') is not None)
 def bookmark_note():
     tap('حفظ'); check('bookmark lit', find('محفوظة') is not None)
@@ -104,6 +106,9 @@ def pearl():
     f1 = int(re.search(r'Total frames rendered: (\d+)', sh(f'dumpsys gfxinfo {PKG}')).group(1))
     box = (0, int(H * .1), int(W * .8), H - 100); im = [Image.open(f'{OUT}/41_pearl_{k}.png').convert('RGB').crop(box) for k in (0, 1, 41)]
     d = lambda a, b: max(e[1] for e in ImageChops.difference(a, b).getextrema()); check('colour drift unseen in a second', d(im[0], im[1]) <= 2, d(im[0], im[1])); check('colour drift over 40 s', 1 <= d(im[0], im[2]) <= 14, d(im[0], im[2]))
+    def spread(m):  # difference between the two tones across the page, blank margin only
+        m = m.crop((2, 0, 12, m.height)); t, b = m.crop((0, 0, 10, 40)).resize((1, 1)).getpixel((0, 0)), m.crop((0, m.height - 40, 10, m.height)).resize((1, 1)).getpixel((0, 0)); return t, b
+    say('tones', spread(im[0]), spread(im[2]))
     check('drift costs few redraws', f1 - f0 < 200, f1 - f0); sh('settings put global animator_duration_scale 0; settings put global transition_animation_scale 0; settings put global window_animation_scale 0')
 def order():
     return [n['desc'].replace('تغيير ترتيب ', '') for n in nodes() if n['desc'].startswith('تغيير ترتيب ')]
@@ -137,7 +142,7 @@ def search():
     tap('أدعية من القرآن ‹ دعاء الثبات على الهدى'); check('opens the result', find('١ من ١') is not None); time.sleep(1); shot('21_from_search')
 def others():
     start(); tap('الإعدادات'); shot('22_settings'); right_side('settings'); tap('الألوان: التدرّج والوضع الداكن'); tap('داكن دائمًا', wait=2); shot('23_settings_dark'); tap('تم'); time.sleep(.6)
-    sh('input keyevent 4'); time.sleep(.7); shot('24_home_dark'); tap('المختصرات'); shot('25_panel_dark'); tap('آيات في فضل الذكر'); shot('26_reader_dark')
+    sh('input keyevent 4'); time.sleep(.7); shot('24_home_dark'); tap('المختصرات'); shot('25_panel_dark'); tap('آية الكرسي'); shot('26_reader_dark')
     sh('cmd uimode night yes'); start('--ei theme 0'); time.sleep(1); shot('30_follow_dark'); sh('cmd uimode night no'); time.sleep(1.5); shot('31_follow_light')
 def other_sizes():
     sh('wm size 720x1280; wm density 320'); start(); tap('آية الكرسي'); shot('32_small_reader'); tap('المختصرات'); shot('33_small_panel'); sh('wm size reset; wm density reset')

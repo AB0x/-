@@ -16,10 +16,10 @@ final class Theme {
     static final String[] PALETTES = {"لؤلؤي", "ندى", "فجر", "رمل", "سادة"};
     /** Light pair, then dark pair. */
     private static final int[][] TONES = {
-            {0xFFFCF4F0, 0xFFEAF3F5, 0xFF1C1719, 0xFF10191C},
-            {0xFFF6F8EC, 0xFFE6F3F0, 0xFF14190F, 0xFF0E1A1A},
-            {0xFFFFF2E8, 0xFFEFECF9, 0xFF1D1613, 0xFF15141F},
-            {0xFFFBF4E4, 0xFFF1EFEA, 0xFF1C1811, 0xFF131313},
+            {0xFFFDF1EB, 0xFFE3EFF4, 0xFF211A1C, 0xFF0F1B1F},
+            {0xFFF7F8E8, 0xFFE0F2ED, 0xFF191E12, 0xFF0D1D1C},
+            {0xFFFFF0E3, 0xFFECE8FA, 0xFF231915, 0xFF161424},
+            {0xFFFBF2DD, 0xFFEFEDE8, 0xFF211B11, 0xFF141414},
             {0xFFFFFFFF, 0xFFFFFFFF, 0xFF111413, 0xFF111413}};
 
     static boolean dark, night;
