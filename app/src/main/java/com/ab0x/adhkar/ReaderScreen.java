@@ -247,6 +247,9 @@ final class ReaderScreen extends Screen implements SwipeFrame.Listener {
             t.setTypeface(Theme.naskh);
             t.setLineSpacing(0, store().spacing() / 100f);
         }
+        View s = frame.getChildAt(0);
+        int y = s.getScrollY(); // setting selectable text again can nudge the page; keep the reader's place
         applySize();
+        s.post(() -> s.scrollTo(0, y));
     }
 }

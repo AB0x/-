@@ -31,7 +31,7 @@ public class MainActivity extends Activity {
     private FrameLayout body, overlay;
     private Inlay inlay;
     Pearl pearl;
-    int insL, insT, insR, insB;
+    int insL, insT, insR, insB, navB;
     private boolean typing;
     /** While the customise panel is open the strip shows its tabs. */
     java.util.function.Supplier<java.util.List<Rail.Item>> railOverride;
@@ -169,6 +169,7 @@ public class MainActivity extends Activity {
                 insL = s.left;
                 insT = s.top;
                 insR = s.right;
+                navB = s.bottom;
                 typing = ime > s.bottom;
                 insB = Math.max(s.bottom, ime);
                 layout();
@@ -188,12 +189,17 @@ public class MainActivity extends Activity {
     void layout() {
         body.setPadding(insL, insT, barSpace() - Ui.dp(this, Rail.GAP - 1), insB);
         ((FrameLayout.LayoutParams) rail.getLayoutParams()).rightMargin = insR;
+        ((FrameLayout.LayoutParams) rail.getLayoutParams()).topMargin = insT;
         rail.requestLayout();
         padRail();
         panel.pad();
     }
 
-    void padRail() { rail.pad(insT, insB + (typing ? 0 : Ui.dp(this, Store.get(this).barLift()))); }
+    void padRail() {
+        int h = getWindowManager().getDefaultDisplay().getHeight();
+        if (Build.VERSION.SDK_INT >= 30) h = getWindowManager().getCurrentWindowMetrics().getBounds().height();
+        rail.pad(insB, typing ? 0 : Ui.dp(this, Store.get(this).barLift()), h - insT - navB);
+    }
 
     /** After the customise panel: other screens pick up the new text and sizes the next time they are drawn. */
     void restyled() {

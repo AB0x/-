@@ -146,7 +146,7 @@ def others():
     sh('cmd uimode night yes'); start('--ei theme 0'); time.sleep(1); shot('30_follow_dark'); sh('cmd uimode night no'); time.sleep(1.5); shot('31_follow_light')
 def other_sizes():
     sh('wm size 720x1280; wm density 320'); start(); tap('آية الكرسي'); shot('32_small_reader'); tap('المختصرات'); shot('33_small_panel'); sh('wm size reset; wm density reset')
-    sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); start(); time.sleep(1); shot('34_landscape'); sh('settings put system user_rotation 0'); time.sleep(1)
+    sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); start(); time.sleep(1); shot('34_landscape'); b = find('المختصرات')['b']; check('buttons clear of the status bar on its side', b[1] >= 60 and find('الإعدادات') is not None, b); sh('settings put system user_rotation 0'); time.sleep(1)
 def original():
     start(); tap('لم تُنقل بعد', exact=False); shot('27_import_missing'); check('says original is missing', find('المتجر') is not None)
     say(adb('install', 'stub.apk', t=120).strip())

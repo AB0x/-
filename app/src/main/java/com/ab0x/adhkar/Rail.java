@@ -35,6 +35,9 @@ final class Rail extends ScrollView {
     private final LinearLayout col;
     private int width, icon;
     private float label;
+    private int room;
+    private boolean tight;
+    private View hang;
     private List<Item> main, tools;
 
     Rail(Context c) {
@@ -56,6 +59,7 @@ final class Rail extends ScrollView {
         width = s.barWidth();
         icon = Math.min(s.barIcon(), width - 14);
         label = 0;
+        tight = false;
         if (!s.barLabels()) return;
         Paint p = new Paint();
         p.setTypeface(Theme.kufiBold);
@@ -63,13 +67,20 @@ final class Rail extends ScrollView {
         float room = width - 4, one = p.measureText("المختصرات") / 100f, k = getResources().getConfiguration().fontScale;
         label = Math.min(11.5f, room / one / k);
         if (label < 8.5f) label = 0;
+        tight = room > 0 && Ui.dp(getContext(), group() + 16) > room; // a phone on its side: icons alone fit
+        if (tight) label = 0;
     }
 
     static int space(Context c) { return Store.get(c).barWidth() + 2 * GAP; }
 
-    void pad(int top, int bottom) {
+    /** room: height in pixels between the system bars, keyboard not counted. */
+    void pad(int bottom, int lift, int room) {
         int g = Ui.dp(getContext(), 8);
-        col.setPadding(0, top + g, 0, bottom + g);
+        this.room = room;
+        boolean was = tight;
+        measureUp();
+        if (was != tight && main != null) set(main, tools);
+        col.setPadding(0, g, 0, bottom + g + (tight ? 0 : lift));
     }
 
     /** Applies new sizes from the customise panel at once. */
@@ -83,6 +94,7 @@ final class Rail extends ScrollView {
     private int labelHeight() { return label == 0 ? 0 : Math.round(label * 1.5f); }
     private int slot() { return icon + 13 + labelHeight(); }
     private int firstSlot() { return width - 12 + 8 + labelHeight(); }
+    private int group() { return firstSlot() + (SLOTS - 1) * slot() + 16; }
 
     void set(List<Item> main, List<Item> tools) {
         this.main = main;
@@ -95,11 +107,12 @@ final class Rail extends ScrollView {
             col.addView(strip(tools), p);
         }
         LinearLayout hang = Ui.col(c);
+        this.hang = hang;
         hang.setClipChildren(false);
-        hang.setMinimumHeight(Ui.dp(c, firstSlot() + (SLOTS - 1) * slot() + 16));
+        hang.setMinimumHeight(Ui.dp(c, group()));
         hang.addView(strip(main), Ui.lp(Ui.dp(c, width), Ui.WRAP));
         col.addView(hang, Ui.lp(Ui.dp(c, width), Ui.WRAP));
-        post(() -> scrollTo(0, col.getHeight())); // on a short screen, start at the thumb end
+        post(() -> scrollTo(0, this.hang.getTop() - Ui.dp(c, 8))); // on a short screen, start at the main group
     }
 
     private LinearLayout strip(List<Item> items) {
