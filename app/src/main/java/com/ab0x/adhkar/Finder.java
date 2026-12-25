@@ -39,6 +39,8 @@ final class Finder {
         double score;
         /** Has the words themselves or their root, not only something close in meaning. */
         boolean direct;
+        /** Has every word as typed: never left out, however common the word. */
+        boolean exact;
     }
 
     /** A distinct written word. */
@@ -56,7 +58,7 @@ final class Finder {
     private float[] norm = new float[0];
     private int dims;
 
-    private static final class Entry { String fold, bare, root, phrase; }
+    private static final class Entry { String fold, bare, own, root, phrase; }
     private static final class Topic { final List<Entry> from = new ArrayList<>(), to = new ArrayList<>(); }
     private final List<Topic> topics = new ArrayList<>();
 
@@ -110,6 +112,7 @@ final class Finder {
         Lex x = analyse(any ? w.substring(0, w.length() - 1) : w);
         e.fold = x.fold;
         e.bare = x.bare;
+        e.own = x.root;
         e.root = any ? x.root : null;
         return e;
     }
@@ -211,7 +214,7 @@ final class Finder {
 
     private static boolean same(Entry e, Lex x) {
         if (e.phrase != null) return false;
-        return e.fold.equals(x.fold) || e.bare.equals(x.bare) && e.bare.length() > 2 || e.root != null && (e.root.equals(x.root) || e.root.equals(x.root2) && x.second > .5);
+        return e.fold.equals(x.fold) || e.bare.equals(x.bare) && (e.bare.length() > 2 || e.own != null && e.own.equals(x.root)) || e.root != null && (e.root.equals(x.root) || e.root.equals(x.root2) && x.second > .5);
     }
 
     private Asked ask(String raw, String all) {
@@ -340,7 +343,7 @@ final class Finder {
         String all = ArabicText.fold(query, false).text.trim();
         for (Doc d : docs) {
             double sum = 0, have = 0, want = 0;
-            boolean direct = true;
+            boolean direct = true, exact = true;
             for (Asked q : qs) {
                 double t = best(d.titleLex, q, true), b = best(d.bodyLex, q, true), n = best(d.notesLex, q, false), k = best(d.bookLex, q, true);
                 for (String p : q.phrases) if (d.folded.contains(p)) b = Math.max(b, TOPIC + .05);
@@ -352,6 +355,7 @@ final class Finder {
                 sum += q.idf * s;
                 want += q.idf;
                 have += q.idf * Math.min(1, m / .7);
+                if (!q.soft && Math.max(Math.max(t, b), n) < .84) exact = false;
                 if (!q.soft && Math.max(Math.max(best(d.titleLex, q, false), best(d.bodyLex, q, false)), n) < DIRECT) direct = false;
             }
             if (have <= 0 || sum <= 0) continue;
@@ -361,6 +365,7 @@ final class Finder {
             h.doc = d;
             h.score = score;
             h.direct = direct;
+            h.exact = exact;
             out.add(h);
         }
         Collections.sort(out, (a, b) -> Double.compare(b.score, a.score));
@@ -374,7 +379,7 @@ final class Finder {
         List<Hit> r = new ArrayList<>();
         int near = 0;
         for (Hit h : l) {
-            if (h.direct ? h.score < Math.max(.5, top * .05) : h.score < Math.max(1, top * .16) || near >= 15) continue;
+            if (!h.exact && (h.direct ? h.score < Math.max(.5, top * .05) : h.score < Math.max(1, top * .16) || near >= 15)) continue;
             if (!h.direct) near++;
             r.add(h);
         }
