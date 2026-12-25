@@ -64,6 +64,7 @@ public class MainActivity extends Activity {
         show(0);
         if (b == null) handle(getIntent());
         Launcher.sync(this);
+        Search.warm(this);
         if (Content.get(this).sample && Original.installed(this)) importBook();
     }
 
@@ -93,6 +94,7 @@ public class MainActivity extends Activity {
                     return;
                 }
                 Content.reload();
+                Search.warm(this);
                 Store.get(this).afterImport(Content.get(this));
                 Launcher.sync(this);
                 while (stack.size() > 1) stack.pop().onHide();

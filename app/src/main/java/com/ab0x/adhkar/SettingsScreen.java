@@ -71,7 +71,7 @@ final class SettingsScreen extends Screen {
 
         View about = Ui.text(a, "النص المعروض: " + content().source
                 + (content().sample ? "\nنص القرآن من مشروع quran-json (رخصة CC BY 4.0)، وقورن بنسخة ثانية فتطابقا." : "")
-                + "\nالخطوط: Amiri وNoto Kufi Arabic وReem Kufi، والخط الأعرض معدّل عن Scheherazade New من SIL (رخصة OFL). الأيقونات: Material Icons (رخصة Apache 2.0).\nالتطبيق يعمل دون إنترنت ولا يطلب أي إذن.\nالإصدار " + ArabicText.digits(BuildConfig.VERSION_NAME), 12.5f, Theme.kufi, Theme.muted);
+                + "\nالخطوط: Amiri وNoto Kufi Arabic وReem Kufi، والخط الأعرض معدّل عن Scheherazade New من SIL (رخصة OFL). الأيقونات: Material Icons (رخصة Apache 2.0). نموذج البحث مُدرَّب على نصوص hadith-api المفتوحة.\nالتطبيق يعمل دون إنترنت ولا يطلب أي إذن.\nالإصدار " + ArabicText.digits(BuildConfig.VERSION_NAME), 12.5f, Theme.kufi, Theme.muted);
         about.setPadding(Ui.dp(a, 20), Ui.dp(a, 24), Ui.dp(a, 12), 0);
         v.addView(about);
     }

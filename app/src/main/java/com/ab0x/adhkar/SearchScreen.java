@@ -17,16 +17,14 @@ import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
-/** Search with the field at the bottom, above the keyboard. Ignores diacritics and hamza forms. */
+/** Search with the field at the bottom, above the keyboard. See {@link Finder} for what counts as a match. */
 final class SearchScreen extends Screen {
-    private static final class Hit { Content.Page p; CharSequence text; }
-
-    private final Map<Content.Page, ArabicText.Folded[]> forms = new HashMap<>();
-    private final List<Hit> hits = new ArrayList<>();
+    private final List<Finder.Hit> hits = new ArrayList<>();
+    private String shown = "";
+    private static final String HINT = "اكتب كلمة أو موضوعًا، مثل: أذان، سفر، ضيق، مطر";
+    private ListView list;
     private EditText field;
     private TextView info;
     private BaseAdapter adapter;
@@ -39,30 +37,32 @@ final class SearchScreen extends Screen {
     View build() {
         String had = field == null ? "" : field.getText().toString();
         LinearLayout v = Ui.col(a);
-        ListView l = HomeScreen.list(a);
+        ListView l = list = HomeScreen.list(a);
         l.setStackFromBottom(false);
         adapter = new BaseAdapter() {
             @Override public int getCount() { return hits.size(); }
             @Override public Object getItem(int i) { return hits.get(i); }
             @Override public long getItemId(int i) { return i; }
             @Override public View getView(int i, View o, ViewGroup g) {
-                Hit h = hits.get(i);
+                Finder.Hit h = hits.get(i);
+                Content.Page p = (Content.Page) h.doc.tag;
                 LinearLayout r = Ui.col(a);
-                r.setPadding(Ui.dp(a, 20), Ui.dp(a, 10), Ui.dp(a, 12), Ui.dp(a, 12));
-                TextView t = Ui.text(a, h.text, 20, Theme.naskh, Theme.text);
+                r.setPadding(Ui.dp(a, 20), Ui.dp(a, 12), Ui.dp(a, 12), Ui.dp(a, 12));
+                r.addView(Ui.text(a, marked(p.chapter.title), 15, Theme.kufiBold, Theme.accent));
+                TextView t = Ui.text(a, around(p.body.isEmpty() ? p.notes : p.body), 20, Theme.naskh, Theme.text);
                 t.setMaxLines(3);
                 r.addView(t);
-                r.addView(Ui.text(a, h.p.chapter.book.title + " ‹ " + h.p.chapter.title, 12.5f, Theme.kufi, Theme.muted));
+                r.addView(Ui.text(a, p.chapter.book.title + (h.direct ? "" : "  ·  قريب في المعنى"), 12.5f, Theme.kufi, Theme.muted));
                 return r;
             }
         };
         l.setAdapter(adapter);
         l.setOnItemClickListener((p, x, i, id) -> {
             a.hideKeyboard();
-            a.push(new ReaderScreen(a, hits.get(i).p, field.getText().toString()));
+            a.push(new ReaderScreen(a, (Content.Page) hits.get(i).doc.tag, shown));
         });
         v.addView(l, new LinearLayout.LayoutParams(Ui.MATCH, 0, 1f));
-        info = Ui.text(a, "", 12.5f, Theme.kufi, Theme.muted);
+        info = Ui.text(a, hits.isEmpty() ? HINT : count(), 12.5f, Theme.kufi, Theme.muted);
         info.setPadding(Ui.dp(a, 20), Ui.dp(a, 6), Ui.dp(a, 12), Ui.dp(a, 2));
         v.addView(info, Ui.lp(Ui.MATCH, Ui.WRAP));
         field = new EditText(a);
@@ -118,38 +118,54 @@ final class SearchScreen extends Screen {
                 back());
     }
 
+    private String count() { return "عدد الصفحات: " + ArabicText.digits(hits.size()); }
+
     private void search() {
-        String q = field.getText().toString();
-        hits.clear();
-        String fq = ArabicText.fold(q, false).text.trim();
-        if (fq.length() >= 2) {
-            for (Content.Chapter c : content().chapters) {
-                boolean inTitle = ArabicText.fold(c.title, false).text.contains(fq);
-                for (Content.Page p : c.pages) {
-                    String s = p.notes.isEmpty() ? p.body : p.body + "\n" + p.notes;
-                    ArabicText.Folded[] f = forms.get(p);
-                    if (f == null) forms.put(p, f = ArabicText.forms(s));
-                    List<int[]> m = ArabicText.find(s, f, q);
-                    if (m.isEmpty() && !(inTitle && p.index == 0)) continue;
-                    Hit h = new Hit();
-                    h.p = p;
-                    h.text = m.isEmpty() ? ArabicText.excerpt(s, 110) : around(s, m.get(0));
-                    hits.add(h);
-                }
-            }
-            info.setText(hits.isEmpty() ? "لا نتائج. جرّب كلمة أقصر أو جزءًا من الكلمة." : "عدد الصفحات: " + ArabicText.digits(hits.size()));
-        } else info.setText("");
-        adapter.notifyDataSetChanged();
+        String q = field.getText().toString().trim();
+        if (ArabicText.fold(q, false).text.trim().length() < 2) {
+            Search.cancel();
+            hits.clear();
+            shown = "";
+            info.setText(HINT);
+            adapter.notifyDataSetChanged();
+            return;
+        }
+        if (hits.isEmpty()) info.setText("يجري البحث…");
+        Search.ask(a, q, found -> {
+            hits.clear();
+            hits.addAll(found);
+            shown = q;
+            info.setText(found.isEmpty() ? "لا نتائج. جرّب كلمة أخرى للموضوع نفسه." : count());
+            adapter.notifyDataSetChanged();
+            list.setSelection(0);
+        });
     }
 
-    private static CharSequence around(String s, int[] m) {
-        int b = m[0] > 45 ? s.lastIndexOf(' ', m[0] - 35) + 1 : 0;
-        int e = s.length() - m[1] > 80 ? s.indexOf(' ', m[1] + 60) : s.length();
+    private CharSequence marked(String s) {
+        SpannableString r = new SpannableString(s);
+        for (int[] m : Search.marks(a, s, shown)) r.setSpan(new BackgroundColorSpan(Theme.mark), m[0], m[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return r;
+    }
+
+    /** The part of the page with the most matching words, those words marked. */
+    private CharSequence around(String s) {
+        List<int[]> ms = Search.marks(a, s, shown);
+        int from = 0, most = 0;
+        for (int i = 0; i < ms.size(); i++) {
+            int n = 0;
+            while (i + n < ms.size() && ms.get(i + n)[1] - ms.get(i)[0] < 130) n++;
+            if (n > most) {
+                most = n;
+                from = ms.get(i)[0];
+            }
+        }
+        int b = from > 45 ? s.lastIndexOf(' ', from - 35) + 1 : 0;
+        int e = s.length() - b > 190 ? s.indexOf(' ', b + 170) : s.length();
         if (e < 0) e = s.length();
         String pre = b > 0 ? "… " : "";
         SpannableString r = new SpannableString(pre + s.substring(b, e).replace('\n', ' ') + (e < s.length() ? " …" : ""));
         int d = pre.length() - b;
-        r.setSpan(new BackgroundColorSpan(Theme.mark), m[0] + d, m[1] + d, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        for (int[] m : ms) if (m[0] >= b && m[1] <= e) r.setSpan(new BackgroundColorSpan(Theme.mark), m[0] + d, m[1] + d, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return r;
     }
 }

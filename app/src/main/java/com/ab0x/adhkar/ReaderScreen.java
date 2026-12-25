@@ -231,7 +231,7 @@ final class ReaderScreen extends Screen implements SwipeFrame.Listener {
             while (c == '\u06DD' && e < s.length() && s.charAt(e) >= '\u0660' && s.charAt(e) <= '\u0669') e++;
             r.setSpan(new Mark(), i, e, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
-        if (query != null) for (int[] m : ArabicText.find(s, ArabicText.forms(s), query))
+        if (query != null) for (int[] m : Search.marks(a, s, query))
             r.setSpan(new BackgroundColorSpan(Theme.mark), m[0], m[1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return r;
     }

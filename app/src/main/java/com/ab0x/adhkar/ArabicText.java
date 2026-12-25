@@ -1,8 +1,5 @@
 package com.ab0x.adhkar;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /** Search folding. Used only to compare; the displayed text is never changed. */
 final class ArabicText {
     private ArabicText() {}
@@ -69,24 +66,6 @@ final class ArabicText {
         f.end = s.length();
         return f;
     }
-
-    /** All matches as [start, end) ranges in the original text. */
-    static List<int[]> find(String original, Folded[] forms, String query) {
-        List<int[]> r = new ArrayList<>();
-        String q = fold(query, false).text.trim();
-        if (q.isEmpty()) return r;
-        for (Folded f : forms) {
-            for (int i = f.text.indexOf(q); i >= 0; i = f.text.indexOf(q, i + q.length())) {
-                int s = f.at[i], last = i + q.length() - 1, e = f.at[last] + 1;
-                while (e < original.length() && isMark(original.charAt(e))) e++;
-                r.add(new int[]{s, e});
-            }
-            if (!r.isEmpty()) break;
-        }
-        return r;
-    }
-
-    static Folded[] forms(String s) { return new Folded[]{fold(s, false), fold(s, true)}; }
 
     /** One-line excerpt; never cuts between a letter and its marks. */
     static String excerpt(String s, int max) {

@@ -139,7 +139,7 @@ def search():
     for q in ('الكتاب', 'السماوات', 'ربنا'):
         start(f'--es q {q}'); time.sleep(1); n = find('عدد الصفحات', exact=False); check(f'search {q}', n is not None, n and n['text'])
     shot('20_search'); sh('input keyevent 111'); time.sleep(.5)
-    tap('أدعية من القرآن ‹ دعاء الثبات على الهدى'); check('opens the result', find('١ من ١') is not None); time.sleep(1); shot('21_from_search')
+    tap('دعاء الثبات على الهدى'); check('opens the result', find('١ من ١') is not None); time.sleep(1); shot('21_from_search')
 def others():
     start(); tap('الإعدادات'); shot('22_settings'); right_side('settings'); tap('الألوان: التدرّج والوضع الداكن'); tap('داكن دائمًا', wait=2); shot('23_settings_dark'); tap('تم'); time.sleep(.6)
     sh('input keyevent 4'); time.sleep(.7); shot('24_home_dark'); tap('المختصرات'); shot('25_panel_dark'); tap('آية الكرسي'); shot('26_reader_dark')
@@ -171,6 +171,10 @@ def original():
     tap('أذكار الصلاة'); time.sleep(.5); shot('37_book_section'); check('book shortcut opens its section', find('3- أذكار الركوع') is not None or find('كتاب أذكار الصلاة') is not None)
     tap('3- أذكار الركوع'); shot('38_book_page'); tap('رجوع')
     tap('الإعدادات'); [sh(f'input swipe {W//3} {int(H*.8)} {W//3} {int(H*.2)} 150') for _ in range(2)]; time.sleep(1); shot('39_settings_end'); tap('رموز مصادر الأحاديث'); shot('40_symbols'); sh('input keyevent 4'); time.sleep(.5)
+    for q, want in (('أذان', '10- ما يقول من سمع المؤذن'), ('الاذان', '10- ما يقول من سمع المؤذن'), ('سيارة', '6- تكبير المسافر إذا صعد وتسبيحة إذا هبط'), ('مكتئب', '3- دعاء الهم'), ('صداع', '1- ما يقوله المريض وما يقال عنده ويُقرأ عليه')):
+        start(f'--es q {q}'); time.sleep(2.5); t = [n['text'] for n in nodes() if n['text'] and n['pkg'] == PKG]; check(f'search by meaning: {q}', bool(t) and t[0] == want, t[:2])
+        if q in ('أذان', 'مكتئب'): sh('input keyevent 111'); time.sleep(.5); shot('42_search_' + ('adhan' if q == 'أذان' else 'mood'))
+    ready = re.findall(r'SEARCH READY (\d+) ms, (\d+) words', sh('logcat -d -s ADHKAR')); check('search ready quickly', bool(ready) and int(ready[-1][0]) < 5000, ready[-3:])
     adb('uninstall', 'com.alburaawi.hisnulmumin'); start(); check('texts stay after removing the original', find('ترجمة المؤلف') is not None)
 def old_report():
     say(adb('install', 'stub.apk', t=120).strip()); start('--ez report true'); time.sleep(5)

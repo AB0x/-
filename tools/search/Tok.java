@@ -1,0 +1,6 @@
+package com.ab0x.adhkar;
+import java.io.*; import java.nio.charset.StandardCharsets; import java.util.*; import java.util.regex.*;
+/** Lines of text in, lines of root|stem out. */
+class Tok { public static void main(String[] v) throws Exception { Roots m=Learn.load(v[0]); Map<String,String> memo=new HashMap<>(); Set<String> names=new HashSet<>(java.nio.file.Files.readAllLines(java.nio.file.Paths.get("names.txt"),StandardCharsets.UTF_8)); Pattern W=Pattern.compile("[\u0621-\u065F\u0670\u0671\u06D6-\u06ED\u08D3-\u08FF]+");
+  BufferedReader r=new BufferedReader(new InputStreamReader(new FileInputStream(v[1]),StandardCharsets.UTF_8)); PrintWriter o=new PrintWriter(new OutputStreamWriter(new BufferedOutputStream(new FileOutputStream(v[2])),StandardCharsets.UTF_8));
+  for(String l;(l=r.readLine())!=null;){StringBuilder b=new StringBuilder(); Matcher k=W.matcher(l); while(k.find()){String w=k.group(); String f=ArabicText.fold(w,false).text; if(Roots.stop(f)||names.contains(f))continue; String t=memo.get(w); if(t==null){List<Roots.Reading> q=m.read(w,1); t=q.isEmpty()?"":q.get(0).root+"|"+ArabicText.fold(q.get(0).stem,false).text; memo.put(w,t);} if(!t.isEmpty())b.append(t).append(' ');} o.println(b.toString().trim());} o.close(); } }
