@@ -113,7 +113,7 @@ final class SearchScreen extends Screen {
     List<Rail.Item> rail() {
         return Arrays.asList(
                 shortcuts(),
-                index(),
+                indexButton(),
                 new Rail.Item(R.drawable.ic_close, "مسح", () -> { field.setText(""); focus(); }),
                 back());
     }

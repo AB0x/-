@@ -26,7 +26,7 @@ final class SettingsScreen extends Screen {
     void onShow() { render(); }
 
     @Override
-    List<Rail.Item> rail() { return Arrays.asList(shortcuts(), index(), back()); }
+    List<Rail.Item> rail() { return Arrays.asList(shortcuts(), indexButton(), back()); }
 
     @Override
     float inlay() { return 1f; }

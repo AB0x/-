@@ -26,6 +26,6 @@ abstract class Screen {
     Store store() { return Store.get(a); }
 
     Rail.Item back() { return new Rail.Item(R.drawable.ic_back, "رجوع", a::back); }
-    Rail.Item index() { return new Rail.Item(R.drawable.ic_index, "الفهرس", () -> a.home(HomeScreen.INDEX, null)); }
+    Rail.Item indexButton() { return new Rail.Item(R.drawable.ic_index, "الفهرس", () -> a.home(HomeScreen.INDEX, null)); }
     Rail.Item shortcuts() { return new Rail.Item(R.drawable.ic_shortcuts, "المختصرات", a::openShortcuts).primary(); }
 }
