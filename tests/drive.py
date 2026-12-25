@@ -47,15 +47,20 @@ W, H = map(int, re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1])
 
 def right_side(where):
     """Every button must be in the right half. Full-width list rows and text are not buttons."""
-    bad = [(n['desc'] or n['text'], n['b']) for n in nodes() if n['click'] and n['pkg'] == PKG and n['b'][2] - n['b'][0] < W * .6 and mid(n)[0] < W / 2 and n['cls'] != 'android.widget.TextView']
+    bad = [(n['desc'] or n['text'], n['b']) for n in nodes() if n['click'] and n['pkg'] == PKG and n['b'][2] - n['b'][0] < W * .6 and mid(n)[0] < W / 2 and n['cls'] not in ('android.widget.TextView', 'android.widget.SeekBar')]
     check(f'buttons on the right: {where}', not bad, bad)
 
+top_y = {}
+def order_on_bar(name, want):
+    ns = nodes(); ys = [mid(find(w, ns))[1] for w in want]; top_y[name] = ys[0]
+    check(f'bar order on {name}', ys == sorted(ys), ys)
 def home():
-    start(); shot('01_home'); right_side('home')
+    start(); shot('01_home'); right_side('home'); order_on_bar('home', ['المختصرات', 'الفهرس', 'المحفوظات', 'الملاحظات', 'بحث', 'الإعدادات'])
     check('sample notice shown', find('لم تُنقل بعد', exact=False) is not None)
 def shortcuts_panel():
     tap('المختصرات'); shot('02_shortcuts_panel'); right_side('panel')
     tap('سورة الملك'); check('shortcut opens chapter', find('١ من ٣') is not None); shot('03_reader_mulk'); right_side('reader')
+    order_on_bar('reader', ['المختصرات', 'الفهرس', 'التالي', 'السابق', 'حفظ', 'ملاحظة']); check('shortcuts button at the same height everywhere', abs(top_y['home'] - top_y['reader']) < 6, top_y)
 def paging():
     y = int(H * .4); sh(f'input swipe {int(W*.15)} {y} {int(W*.7)} {y} 180'); time.sleep(.8)
     check('swipe right goes to next page', find('٢ من ٣') is not None)
@@ -73,8 +78,33 @@ def select_part():
     x, y = mid(n); sh(f'input swipe {x} {n["b"][1]+150} {x} {n["b"][1]+150} 900'); time.sleep(1); shot('07_select_part')
     check('copy menu in Arabic', find('نسخ') is not None and find('مشاركة') is not None)
     sh('input keyevent 4'); time.sleep(.5)
-def font():
-    tap('الخط'); tap('تكبير'); tap('تكبير'); shot('08_font_panel'); tap('تصغير'); tap('تصغير'); sh('input keyevent 4'); time.sleep(.5)
+def ink_in(png):
+    from PIL import Image
+    m = Image.open(f'{OUT}/{png}.png').convert('L').crop((40, int(H * .16), int(W * .8), int(H * .42))); h = m.histogram(); return sum(h[:110]) / sum(h)
+def slide(label, part):
+    """Drag a slider to a part of its length; it grows from right to left."""
+    n = [n for n in nodes() if n['desc'] == label and n['cls'] == 'android.widget.SeekBar'][0]; x0, y0, x1, y1 = n['b']; pad = 60
+    now = find(label, [m for m in nodes() if m['cls'] != 'android.widget.SeekBar']); y = (y0 + y1) // 2
+    sh(f'input swipe {(x0 + x1) // 2} {y} {int(x1 - pad - (x1 - x0 - 2 * pad) * part)} {y} 500'); time.sleep(.6)
+def customise():
+    tap('الشكل'); shot('08_custom_text'); right_side('customise'); check('tabs on the bar', find('الألوان') is not None and find('الشريط') is not None)
+    before = {n['text']: n['b'] for n in nodes() if len(n['text']) > 200}
+    slide('سُمك الخط', 0); shot('08a_thin'); slide('سُمك الخط', 1); shot('08b_thick'); a, c = ink_in('08a_thin'), ink_in('08b_thick')
+    after = {n['text']: n['b'] for n in nodes() if len(n['text']) > 200}
+    check('thickness slider darkens the letters', c > a * 1.12, (round(a, 4), round(c, 4))); check('thicker, not bigger', before == after, (list(before.values()), list(after.values())))
+    tap('خط أعرض'); shot('08c_wide_face'); tap('خط أميري')
+    tap('الشريط'); shot('08d_custom_bar'); w0 = find('النص')['b']; slide('عرض الشريط', 0); shot('08e_slim'); w1 = find('النص')['b']; slide('عرض الشريط', 1); slide('حجم الأيقونات', 1); shot('08f_wide'); w2 = find('النص')['b']
+    check('bar width follows the slider', w1[2] - w1[0] < w0[2] - w0[0] < w2[2] - w2[0], (w0, w1, w2)); slide('ارتفاع الأزرار', .6); shot('08g_lift'); check('buttons lift', find('النص')['b'][1] < w2[1] - 100)
+    tap('الألوان'); shot('08h_colours'); tap('فجر'); shot('08i_dawn'); tap('استعادة الشكل الأول', wait=1.5); shot('08j_reset'); tap('تم'); time.sleep(.6); shot('08k_after')
+    check('back to reading', find('نسخ') is not None and find('الفهرس') is not None)
+def pearl():
+    sh('settings put global animator_duration_scale 1; settings put global transition_animation_scale 1; settings put global window_animation_scale 1'); start(); time.sleep(2)
+    from PIL import Image, ImageChops
+    f0 = int(re.search(r'Total frames rendered: (\d+)', sh(f'dumpsys gfxinfo {PKG}')).group(1)); shot('41_pearl_0'); time.sleep(1); shot('41_pearl_1'); time.sleep(40); shot('41_pearl_41')
+    f1 = int(re.search(r'Total frames rendered: (\d+)', sh(f'dumpsys gfxinfo {PKG}')).group(1))
+    box = (0, int(H * .1), int(W * .8), H - 100); im = [Image.open(f'{OUT}/41_pearl_{k}.png').convert('RGB').crop(box) for k in (0, 1, 41)]
+    d = lambda a, b: max(e[1] for e in ImageChops.difference(a, b).getextrema()); check('colour drift unseen in a second', d(im[0], im[1]) <= 2, d(im[0], im[1])); check('colour drift over 40 s', 1 <= d(im[0], im[2]) <= 14, d(im[0], im[2]))
+    check('drift costs few redraws', f1 - f0 < 200, f1 - f0); sh('settings put global animator_duration_scale 0; settings put global transition_animation_scale 0; settings put global window_animation_scale 0')
 def order():
     return [n['desc'].replace('تغيير ترتيب ', '') for n in nodes() if n['desc'].startswith('تغيير ترتيب ')]
 def edit_shortcuts():
@@ -106,7 +136,7 @@ def search():
     shot('20_search'); sh('input keyevent 111'); time.sleep(.5)
     tap('أدعية من القرآن ‹ دعاء الثبات على الهدى'); check('opens the result', find('١ من ١') is not None); time.sleep(1); shot('21_from_search')
 def others():
-    start(); tap('الإعدادات'); shot('22_settings'); right_side('settings'); tap('داكن', wait=2.5); shot('23_settings_dark')
+    start(); tap('الإعدادات'); shot('22_settings'); right_side('settings'); tap('الألوان: التدرّج والوضع الداكن'); tap('داكن دائمًا', wait=2); shot('23_settings_dark'); tap('تم'); time.sleep(.6)
     sh('input keyevent 4'); time.sleep(.7); shot('24_home_dark'); tap('المختصرات'); shot('25_panel_dark'); tap('آيات في فضل الذكر'); shot('26_reader_dark')
     sh('cmd uimode night yes'); start('--ei theme 0'); time.sleep(1); shot('30_follow_dark'); sh('cmd uimode night no'); time.sleep(1.5); shot('31_follow_light')
 def other_sizes():
@@ -143,6 +173,6 @@ def old_report():
 
 say('screen', W, H, adb('install', '-r', 'app/build/outputs/apk/debug/app-debug.apk', t=180).strip())
 sh('settings put secure immersive_mode_confirmations confirmed; settings put global hide_error_dialogs 1'); time.sleep(20); start(); sh('input keyevent 4')
-for f in (home, shortcuts_panel, paging, bookmark_note, select_part, font, edit_shortcuts, add_from_reader, lists, search, others, other_sizes, original, old_report): step(f)
+for f in (home, pearl, home, shortcuts_panel, paging, bookmark_note, select_part, customise, edit_shortcuts, add_from_reader, lists, search, others, other_sizes, original, old_report): step(f)
 c = sh('logcat -d -b crash'); open(f'{OUT}/crash.txt', 'w').write(c); check('no crash', PKG not in c)
 say('FAILS', fails)

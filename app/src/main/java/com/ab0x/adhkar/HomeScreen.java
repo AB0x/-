@@ -28,6 +28,7 @@ final class HomeScreen extends Screen {
     @Override
     View build() {
         box = new FrameLayout(a);
+        if (index != null) place = index.onSaveInstanceState();
         index = null;
         shown = -1;
         return box;
@@ -39,13 +40,16 @@ final class HomeScreen extends Screen {
     @Override
     List<Rail.Item> rail() {
         return Arrays.asList(
-                new Rail.Item(R.drawable.ic_settings, "الإعدادات", () -> a.push(new SettingsScreen(a))),
-                new Rail.Item(R.drawable.ic_search, "بحث", () -> a.push(new SearchScreen(a))),
-                new Rail.Item(R.drawable.ic_note, "الملاحظات", () -> open(NOTES, null)).on(tab == NOTES),
-                new Rail.Item(R.drawable.ic_saved, "المحفوظات", () -> open(SAVED, null)).on(tab == SAVED),
+                shortcuts(),
                 new Rail.Item(R.drawable.ic_index, "الفهرس", () -> open(INDEX, null)).on(tab == INDEX),
-                shortcuts());
+                new Rail.Item(R.drawable.ic_saved, "المحفوظات", () -> open(SAVED, null)).on(tab == SAVED),
+                new Rail.Item(R.drawable.ic_note, "الملاحظات", () -> open(NOTES, null)).on(tab == NOTES),
+                new Rail.Item(R.drawable.ic_search, "بحث", () -> a.push(new SearchScreen(a))),
+                new Rail.Item(R.drawable.ic_settings, "الإعدادات", () -> a.push(new SettingsScreen(a))));
     }
+
+    @Override
+    float inlay() { return 1f; }
 
     void open(int t, String book) {
         a.panel.close(true);
@@ -70,6 +74,7 @@ final class HomeScreen extends Screen {
     }
 
     private int shown = -1;
+    private android.os.Parcelable place;
 
     private void render() {
         View old = box.getChildAt(0);
@@ -91,12 +96,19 @@ final class HomeScreen extends Screen {
         l.setVerticalScrollbarPosition(View.SCROLLBAR_POSITION_RIGHT);
         l.setClipToPadding(false);
         l.setPadding(0, 0, 0, Ui.dp(a, 24));
+        Ui.soften(l);
+        l.setOnScrollListener(new android.widget.AbsListView.OnScrollListener() {
+            @Override public void onScrollStateChanged(android.widget.AbsListView v, int s) {}
+            @Override public void onScroll(android.widget.AbsListView v, int first, int n, int all) {
+                if (v.isAttachedToWindow() && v.getChildCount() > 0) a.scrolled(first == 0 ? -v.getChildAt(0).getTop() : 1 << 20);
+            }
+        });
         return l;
     }
 
     private View title(String t, String sub) {
         LinearLayout h = Ui.col(a);
-        h.setPadding(Ui.dp(a, 20), Ui.dp(a, 18), Ui.dp(a, 20), Ui.dp(a, 14));
+        h.setPadding(Ui.dp(a, 20), Ui.dp(a, 14), Ui.dp(a, 12), Ui.dp(a, 10));
         h.addView(Ui.text(a, t, 34, Theme.display, Theme.text));
         if (sub != null) h.addView(Ui.text(a, sub, 13, Theme.kufi, Theme.muted));
         return h;
@@ -110,6 +122,7 @@ final class HomeScreen extends Screen {
             return index;
         }
         index = list(a);
+        index.setDivider(null);
         LinearLayout h = Ui.col(a);
         h.addView(title("أذكار", null));
         if (content().sample) h.addView(sampleCard());
@@ -117,6 +130,8 @@ final class HomeScreen extends Screen {
         adapter = new IndexAdapter(a, false);
         index.setAdapter(adapter);
         index.setFastScrollEnabled(adapter.getCount() > 40);
+        if (place != null) index.onRestoreInstanceState(place);
+        place = null;
         index.setOnItemClickListener((p, v, i, id) -> {
             Object o = p.getItemAtPosition(i);
             if (o instanceof Content.Chapter) a.push(new ReaderScreen(a, ((Content.Chapter) o).pages.get(0), null));
@@ -145,12 +160,12 @@ final class HomeScreen extends Screen {
     private View sampleCard() {
         LinearLayout b = Ui.col(a);
         b.setPadding(Ui.dp(a, 16), Ui.dp(a, 12), Ui.dp(a, 16), Ui.dp(a, 12));
-        b.setBackground(Ui.touch(a, Ui.round(Theme.surface, Ui.dp(a, 14)), 14));
+        b.setBackground(Ui.touch(a, Ui.round(Theme.surface, Ui.dp(a, 18)), 18));
         b.addView(Ui.text(a, "نصوص «حصن المؤمن» لم تُنقل بعد", 15, Theme.kufiBold, Theme.text));
         b.addView(Ui.text(a, "المعروض الآن آيات من القرآن الكريم. اضغط هنا لنقل النصوص من التطبيق الأصلي.", 13, Theme.kufi, Theme.muted));
         b.setOnClickListener(v -> a.push(new ImportScreen(a)));
         FrameLayout w = new FrameLayout(a);
-        w.setPadding(Ui.dp(a, 16), 0, Ui.dp(a, 16), Ui.dp(a, 16));
+        w.setPadding(Ui.dp(a, 20), Ui.dp(a, 4), Ui.dp(a, 10), Ui.dp(a, 6));
         w.addView(b);
         return w;
     }
@@ -231,7 +246,7 @@ final class HomeScreen extends Screen {
     /** Text with its place in the book; the row button sits on the right. */
     private View entry(int icon, String iconLabel, String text, String path, Runnable onIcon) {
         LinearLayout r = Ui.row(a);
-        r.setPadding(Ui.dp(a, 8), Ui.dp(a, 8), Ui.dp(a, 20), Ui.dp(a, 10));
+        r.setPadding(Ui.dp(a, 20), Ui.dp(a, 8), Ui.dp(a, 2), Ui.dp(a, 10));
         ImageView ic = Ui.icon(a, icon, Theme.accent);
         ic.setContentDescription(iconLabel);
         ic.setBackground(Ui.touch(a, null, 24));

@@ -138,6 +138,23 @@ final class Store {
 
     int textSize() { return p.getInt("textSize", 23); }
     void textSize(int v) { p.edit().putInt("textSize", v).apply(); }
+    /** 0 to 10; how much thicker than the plain letters. */
+    int weight() { return p.getInt("weight", 5); }
+    int face() { return p.getInt("face", 0); }
+    int spacing() { return p.getInt("spacing", 110); }
+    int barWidth() { return p.getInt("barWidth", 60); }
+    int barIcon() { return p.getInt("barIcon", 28); }
+    int barLift() { return p.getInt("barLift", 10); }
+    boolean barLabels() { return p.getBoolean("barLabels", true); }
+    int palette() { return Math.max(0, Math.min(Theme.PALETTES.length - 1, p.getInt("palette", 0))); }
+    boolean motion() { return p.getBoolean("motion", true); }
+    void set(String key, int v) { p.edit().putInt(key, v).apply(); }
+    void set(String key, boolean v) { p.edit().putBoolean(key, v).apply(); }
+    void resetLook() {
+        SharedPreferences.Editor e = p.edit();
+        for (String k : new String[]{"textSize", "weight", "face", "spacing", "barWidth", "barIcon", "barLift", "barLabels", "palette", "motion", "theme"}) e.remove(k);
+        e.apply();
+    }
     /** 0 follow phone, 1 light, 2 dark */
     int theme() { return p.getInt("theme", 0); }
     void theme(int v) { p.edit().putInt("theme", v).commit(); }

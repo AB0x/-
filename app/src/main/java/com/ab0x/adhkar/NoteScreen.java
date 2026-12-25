@@ -25,7 +25,7 @@ final class NoteScreen extends Screen {
     @Override
     View build() {
         LinearLayout v = Ui.col(a);
-        v.setPadding(Ui.dp(a, 20), Ui.dp(a, 18), Ui.dp(a, 20), Ui.dp(a, 8));
+        v.setPadding(Ui.dp(a, 20), Ui.dp(a, 18), Ui.dp(a, 12), Ui.dp(a, 8));
         v.addView(Ui.text(a, "ملاحظة", 26, Theme.display, Theme.text));
         Content.Page p = content().page(page);
         if (p != null) v.addView(Ui.text(a, p.chapter.book.title + " ‹ " + p.chapter.title, 13, Theme.kufi, Theme.muted));
@@ -36,6 +36,7 @@ final class NoteScreen extends Screen {
         field.setTextColor(Theme.text);
         field.setTypeface(Theme.naskh);
         field.setTextSize(21);
+        Theme.ink(field);
         field.setGravity(Gravity.TOP | Gravity.START);
         field.setTextDirection(View.TEXT_DIRECTION_RTL);
         field.setPadding(0, Ui.dp(a, 14), 0, Ui.dp(a, 14));
@@ -92,7 +93,8 @@ final class NoteScreen extends Screen {
         }));
         Content.Page p = content().page(page);
         if (p != null) l.add(new Rail.Item(R.drawable.ic_s_book, "الصفحة", () -> a.replace(new ReaderScreen(a, p, null))));
-        l.add(new Rail.Item(R.drawable.ic_check, "تم", a::back).primary());
+        java.util.Collections.reverse(l);
+        l.add(0, new Rail.Item(R.drawable.ic_check, "تم", a::back).primary());
         return l;
     }
 }

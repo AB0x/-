@@ -21,8 +21,7 @@ final class ImportScreen extends Screen {
     View build() {
         ScrollView s = Ui.scroll(a);
         LinearLayout v = Ui.col(a);
-        int g = Ui.dp(a, 20);
-        v.setPadding(g, Ui.dp(a, 18), g, Ui.dp(a, 24));
+        v.setPadding(Ui.dp(a, 20), Ui.dp(a, 18), Ui.dp(a, 12), Ui.dp(a, 24));
         v.addView(Ui.text(a, "نصوص «حصن المؤمن»", 26, Theme.display, Theme.text));
         boolean in = Original.installed(a);
         String t = "تُنقل النصوص حرفًا بحرف من التطبيق الأصلي المثبّت على هذا الجوال، دون إعادة كتابة.\n\n" + (in
@@ -41,10 +40,10 @@ final class ImportScreen extends Screen {
 
     @Override
     List<Rail.Item> rail() {
-        if (!Original.installed(a)) return Arrays.asList(back(), new Rail.Item(R.drawable.ic_download, "المتجر", this::store_).primary());
-        return Arrays.asList(back(),
+        if (!Original.installed(a)) return Arrays.asList(new Rail.Item(R.drawable.ic_download, "المتجر", this::store_).primary(), back());
+        return Arrays.asList(new Rail.Item(R.drawable.ic_download, "نقل", a::importBook).primary(),
                 new Rail.Item(R.drawable.ic_send, "وصف", this::send),
-                new Rail.Item(R.drawable.ic_download, "نقل", a::importBook).primary());
+                back());
     }
 
     private void store_() {

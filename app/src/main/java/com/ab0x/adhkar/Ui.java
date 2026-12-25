@@ -34,6 +34,7 @@ final class Ui {
         v.setTextColor(color);
         v.setTextDirection(View.TEXT_DIRECTION_RTL);
         v.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        if (f == Theme.naskh) Theme.ink(v);
         return v;
     }
 
@@ -48,7 +49,15 @@ final class Ui {
     static ScrollView scroll(Context c) {
         ScrollView s = new ScrollView(c);
         s.setVerticalScrollbarPosition(View.SCROLLBAR_POSITION_RIGHT);
+        soften(s);
         return s;
+    }
+
+    /** Lets text melt into the ground at the edges instead of being cut by a line. */
+    static void soften(View v) {
+        v.setVerticalFadingEdgeEnabled(true);
+        v.setFadingEdgeLength(dp(v.getContext(), 22));
+        v.setScrollBarStyle(View.SCROLLBARS_OUTSIDE_OVERLAY);
     }
 
     static LinearLayout col(Context c) {
@@ -75,8 +84,9 @@ final class Ui {
     }
 
     /** Touch feedback over an optional background. */
-    static Drawable touch(Context c, Drawable bg, float radiusDp) {
-        int press = Theme.dark ? 0x33FFFFFF : 0x220E4A33;
+    static Drawable touch(Context c, Drawable bg, float radiusDp) { return touch(c, bg, radiusDp, Theme.dark ? 0x33FFFFFF : 0x220E4A33); }
+
+    static Drawable touch(Context c, Drawable bg, float radiusDp, int press) {
         return new RippleDrawable(ColorStateList.valueOf(press), bg, round(Color.WHITE, dp(c, radiusDp)));
     }
 

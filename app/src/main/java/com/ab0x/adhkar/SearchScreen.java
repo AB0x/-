@@ -48,7 +48,7 @@ final class SearchScreen extends Screen {
             @Override public View getView(int i, View o, ViewGroup g) {
                 Hit h = hits.get(i);
                 LinearLayout r = Ui.col(a);
-                r.setPadding(Ui.dp(a, 20), Ui.dp(a, 10), Ui.dp(a, 20), Ui.dp(a, 12));
+                r.setPadding(Ui.dp(a, 20), Ui.dp(a, 10), Ui.dp(a, 12), Ui.dp(a, 12));
                 TextView t = Ui.text(a, h.text, 20, Theme.naskh, Theme.text);
                 t.setMaxLines(3);
                 r.addView(t);
@@ -63,7 +63,7 @@ final class SearchScreen extends Screen {
         });
         v.addView(l, new LinearLayout.LayoutParams(Ui.MATCH, 0, 1f));
         info = Ui.text(a, "", 12.5f, Theme.kufi, Theme.muted);
-        info.setPadding(Ui.dp(a, 20), Ui.dp(a, 6), Ui.dp(a, 20), Ui.dp(a, 2));
+        info.setPadding(Ui.dp(a, 20), Ui.dp(a, 6), Ui.dp(a, 12), Ui.dp(a, 2));
         v.addView(info, Ui.lp(Ui.MATCH, Ui.WRAP));
         field = new EditText(a);
         field.setText(had);
@@ -72,10 +72,11 @@ final class SearchScreen extends Screen {
         field.setTextColor(Theme.text);
         field.setTypeface(Theme.naskh);
         field.setTextSize(21);
+        Theme.ink(field);
         field.setSingleLine(true);
         field.setTextDirection(View.TEXT_DIRECTION_RTL);
         field.setImeOptions(EditorInfo.IME_ACTION_SEARCH | EditorInfo.IME_FLAG_NO_FULLSCREEN);
-        field.setBackground(Ui.round(Theme.surface, Ui.dp(a, 14)));
+        field.setBackground(Ui.round(Theme.surface, Ui.dp(a, 22)));
         field.setPadding(Ui.dp(a, 16), Ui.dp(a, 8), Ui.dp(a, 16), Ui.dp(a, 8));
         field.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int b, int c, int d) {}
@@ -87,7 +88,7 @@ final class SearchScreen extends Screen {
         });
         field.setOnEditorActionListener((x, i, k) -> { a.hideKeyboard(); return true; });
         LinearLayout.LayoutParams p = Ui.lp(Ui.MATCH, Ui.WRAP);
-        p.setMargins(Ui.dp(a, 12), Ui.dp(a, 6), Ui.dp(a, 12), Ui.dp(a, 12));
+        p.setMargins(Ui.dp(a, 16), Ui.dp(a, 6), Ui.dp(a, 10), Ui.dp(a, 12));
         v.addView(field, p);
         return v;
     }
@@ -111,9 +112,10 @@ final class SearchScreen extends Screen {
     @Override
     List<Rail.Item> rail() {
         return Arrays.asList(
-                back(),
+                shortcuts(),
+                index(),
                 new Rail.Item(R.drawable.ic_close, "مسح", () -> { field.setText(""); focus(); }),
-                shortcuts());
+                back());
     }
 
     private void search() {

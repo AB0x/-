@@ -29,8 +29,12 @@ public class MainActivity extends Activity {
     static final String TARGET = "target";
     private final ArrayDeque<Screen> stack = new ArrayDeque<>();
     private FrameLayout body, overlay;
-    private View strip;
-    private LinearLayout main;
+    private Inlay inlay;
+    Pearl pearl;
+    int insL, insT, insR, insB;
+    private boolean typing;
+    /** While the customise panel is open the strip shows its tabs. */
+    java.util.function.Supplier<java.util.List<Rail.Item>> railOverride;
     Rail rail;
     Panel panel;
     private LinearLayout bar;
@@ -108,6 +112,7 @@ public class MainActivity extends Activity {
     /** Applies a theme change in place, so the user stays on the same screen. */
     void rebuild() {
         panel.close(false);
+        railOverride = null;
         top().onHide();
         Theme.load(this);
         for (Screen s : stack) s.view = null;
@@ -131,46 +136,42 @@ public class MainActivity extends Activity {
 
     private void buildFrame() {
         bar = null;
-        getWindow().setBackgroundDrawable(new ColorDrawable(Theme.spine));
-        LinearLayout root = Ui.col(this);
-        root.setBackgroundColor(Theme.spine);
-        strip = new View(this);
-        root.addView(strip, Ui.lp(Ui.MATCH, 0));
-        main = new LinearLayout(this);
-        main.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); // rail is physically on the right
+        getWindow().setBackgroundDrawable(new ColorDrawable(Theme.mix(Theme.toneA, Theme.toneB, 0.5f)));
+        FrameLayout root = new FrameLayout(this);
+        root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); // the strip is physically on the right
+        FrameLayout.LayoutParams all = new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH);
+        pearl = new Pearl(this);
+        root.addView(pearl, all);
+        inlay = new Inlay(this);
+        inlay.setAlpha(0f);
+        root.addView(inlay, new FrameLayout.LayoutParams(Ui.MATCH, Ui.dp(this, 270), Gravity.TOP));
         body = new FrameLayout(this);
-        body.setBackgroundColor(Theme.bg);
+        body.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.addView(body, all);
         overlay = new FrameLayout(this);
         overlay.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        body.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        FrameLayout left = new FrameLayout(this);
-        left.setBackgroundColor(Theme.bg);
-        left.addView(body, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
-        left.addView(overlay, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
-        main.addView(left, new LinearLayout.LayoutParams(0, Ui.MATCH, 1f));
+        root.addView(overlay, all);
         rail = new Rail(this);
-        main.addView(rail, Ui.lp(Ui.dp(this, Rail.WIDTH), Ui.MATCH));
-        root.addView(main, new LinearLayout.LayoutParams(Ui.MATCH, 0, 1f));
+        root.addView(rail, new FrameLayout.LayoutParams(Ui.dp(this, Rail.space(this)), Ui.MATCH, Gravity.RIGHT));
         setContentView(root);
         panel = new Panel(this, overlay);
-        rail.pad(0);
+        layout();
 
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
-            if (Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(false);
+            getWindow().setNavigationBarContrastEnforced(false);
             WindowInsetsController ic = getWindow().getInsetsController();
-            if (ic != null) ic.setSystemBarsAppearance(Theme.dark ? 0 : WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
-                    WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+            int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            if (ic != null) ic.setSystemBarsAppearance(Theme.dark ? 0 : light, light);
             root.setOnApplyWindowInsetsListener((v, in) -> {
                 Insets s = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 int ime = in.getInsets(WindowInsets.Type.ime()).bottom;
-                strip.getLayoutParams().height = s.top;
-                strip.requestLayout();
-                root.setPadding(s.left, 0, s.right, 0);
-                int bottom = Math.max(s.bottom, ime);
-                body.setPadding(0, 0, 0, bottom);
-                overlay.setPadding(0, 0, 0, bottom);
-                rail.pad(bottom);
+                insL = s.left;
+                insT = s.top;
+                insR = s.right;
+                typing = ime > s.bottom;
+                insB = Math.max(s.bottom, ime);
+                layout();
                 return WindowInsets.CONSUMED;
             });
             root.requestApplyInsets();
@@ -180,11 +181,41 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Room taken on the right by the strip and the screen edge. */
+    int barSpace() { return Ui.dp(this, Rail.space(this)) + insR; }
+
+    /** Places everything around the system bars, the keyboard and the strip. */
+    void layout() {
+        body.setPadding(insL, insT, barSpace() - Ui.dp(this, Rail.GAP - 1), insB);
+        ((FrameLayout.LayoutParams) rail.getLayoutParams()).rightMargin = insR;
+        rail.requestLayout();
+        padRail();
+        panel.pad();
+    }
+
+    void padRail() { rail.pad(insT, insB + (typing ? 0 : Ui.dp(this, Store.get(this).barLift()))); }
+
+    /** After the customise panel: other screens pick up the new text and sizes the next time they are drawn. */
+    void restyled() {
+        for (Screen s : stack) if (s != top() || !(s instanceof ReaderScreen)) s.view = null;
+        layout();
+        if (top().view == null) show(0);
+        else refreshRail();
+    }
+
+    /** Star pattern follows the heading: full at the top of a list, gone once it has scrolled away. */
+    void scrolled(int px) {
+        float want = top().inlay();
+        inlay.animate().cancel();
+        inlay.setAlpha(want * Math.max(0f, 1f - px / (float) Ui.dp(this, 170)));
+    }
+
     // ---- navigation ----
 
     Screen top() { return stack.peek(); }
 
     void push(Screen s) {
+        panel.close(false);
         Screen o = top();
         if (o != null) o.onHide();
         stack.push(s);
@@ -227,6 +258,8 @@ public class MainActivity extends Activity {
         body.addView(s.view, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
         s.onShow();
         refreshRail();
+        inlay.animate().cancel();
+        inlay.animate().alpha(s.inlay()).setDuration(260).start();
         boolean keep = s instanceof ReaderScreen && Store.get(this).keepOn();
         if (keep) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -239,7 +272,10 @@ public class MainActivity extends Activity {
         }
     }
 
-    void refreshRail() { rail.set(top().rail()); }
+    void refreshRail() {
+        if (railOverride != null) rail.set(railOverride.get(), java.util.Collections.emptyList());
+        else rail.set(top().rail(), top().tools());
+    }
 
     @Override
     public void onBackPressed() { back(); }
@@ -334,7 +370,8 @@ public class MainActivity extends Activity {
         if (bar != null) overlay.removeView(bar);
         if (hideBar != null) overlay.removeCallbacks(hideBar);
         LinearLayout b = bar = Ui.row(this);
-        b.setBackground(Ui.round(Theme.dark ? 0xFF2A3A32 : 0xFF1D2B24, Ui.dp(this, 12)));
+        b.setBackground(Ui.round(Theme.dark ? 0xFF2A3A32 : 0xFF1D2B24, Ui.dp(this, 18)));
+        b.setElevation(Ui.dp(this, 6));
         b.setPadding(Ui.dp(this, 6), Ui.dp(this, 4), Ui.dp(this, 14), Ui.dp(this, 4));
         if (action != null) { // action first = right side
             TextView t = Ui.text(this, action, 14, Theme.kufiBold, 0xFF7FE0B2);
@@ -351,7 +388,7 @@ public class MainActivity extends Activity {
         b.addView(m, Ui.grow());
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(Ui.MATCH, Ui.WRAP, Gravity.BOTTOM);
         int g = Ui.dp(this, 12);
-        p.setMargins(g, g, g, g);
+        p.setMargins(insL + g, g, barSpace(), insB + g);
         overlay.addView(b, p);
         hideBar = () -> overlay.removeView(b);
         overlay.postDelayed(hideBar, action == null ? 2200 : 5000);

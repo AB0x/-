@@ -26,10 +26,10 @@ final class ShortcutsScreen extends Screen {
         LinearLayout v = Ui.col(a);
         v.setPadding(0, Ui.dp(a, 18), 0, Ui.dp(a, 24));
         View t = Ui.text(a, "تعديل المختصرات", 26, Theme.display, Theme.text);
-        t.setPadding(Ui.dp(a, 20), 0, Ui.dp(a, 20), 0);
+        t.setPadding(Ui.dp(a, 20), 0, Ui.dp(a, 12), 0);
         v.addView(t);
         View h = Ui.text(a, "اسحب المقبض لتغيير الترتيب، واضغط على المختصر لتعديله أو حذفه.", 13, Theme.kufi, Theme.muted);
-        h.setPadding(Ui.dp(a, 20), Ui.dp(a, 4), Ui.dp(a, 20), Ui.dp(a, 14));
+        h.setPadding(Ui.dp(a, 20), Ui.dp(a, 4), Ui.dp(a, 12), Ui.dp(a, 14));
         v.addView(h);
         list = Ui.col(a);
         v.addView(list, Ui.lp(Ui.MATCH, Ui.WRAP));
@@ -46,9 +46,10 @@ final class ShortcutsScreen extends Screen {
     @Override
     List<Rail.Item> rail() {
         return Arrays.asList(
-                back(),
+                new Rail.Item(R.drawable.ic_add, "إضافة", () -> a.push(new PickScreen(a))).primary(),
+                new Rail.Item(R.drawable.ic_palette, "الشكل", () -> Customize.open(a, Customize.BAR)),
                 new Rail.Item(R.drawable.ic_restore, "استعادة", this::restore),
-                new Rail.Item(R.drawable.ic_add, "إضافة", () -> a.push(new PickScreen(a))).primary());
+                back());
     }
 
     private void render() {
@@ -60,8 +61,8 @@ final class ShortcutsScreen extends Screen {
     @SuppressLint("ClickableViewAccessibility")
     private View row(Store.Shortcut s) {
         LinearLayout r = Ui.row(a);
-        r.setPadding(Ui.dp(a, 4), 0, Ui.dp(a, 16), 0);
-        r.setBackground(Ui.touch(a, Ui.round(Theme.bg, 0), 0));
+        r.setPadding(Ui.dp(a, 16), 0, Ui.dp(a, 2), 0);
+        r.setBackground(Ui.touch(a, null, 18));
         ImageView h = Ui.icon(a, R.drawable.ic_drag, Theme.muted);
         h.setContentDescription("تغيير ترتيب " + s.title);
         h.setOnTouchListener(new Drag(r));
@@ -114,7 +115,7 @@ final class ShortcutsScreen extends Screen {
         for (int i = 0; i < Icons.KEYS.length; i++) {
             String k = Icons.KEYS[i];
             boolean on = k.equals(s.icon);
-            ImageView v = Ui.icon(a, Icons.res(k), on ? Theme.bg : Theme.text);
+            ImageView v = Ui.icon(a, Icons.res(k), on ? Theme.card : Theme.text);
             v.setContentDescription(Icons.NAMES[i]);
             v.setBackground(Ui.touch(a, on ? Ui.round(Theme.accent, Ui.dp(a, 14)) : null, 14));
             v.setOnClickListener(x -> {
@@ -173,6 +174,7 @@ final class ShortcutsScreen extends Screen {
                     scroll.requestDisallowInterceptTouchEvent(true);
                     y0 = e.getRawY();
                     from = to = list.indexOfChild(row);
+                    row.setBackground(Ui.round(Theme.card, Ui.dp(a, 18)));
                     row.setElevation(Ui.dp(a, 6));
                     a.tick(v);
                     return true;

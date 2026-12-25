@@ -1,6 +1,7 @@
 package com.ab0x.adhkar;
 
 import android.content.Context;
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
@@ -16,6 +17,8 @@ final class Panel {
     private final FrameLayout host;
     private FrameLayout layer;
     private LinearLayout card;
+    private Runnable closed;
+    private boolean customizing;
 
     Panel(MainActivity a, FrameLayout host) { this.a = a; this.host = host; }
 
@@ -34,11 +37,13 @@ final class Panel {
         layer.setContentDescription("إغلاق");
         card = Ui.col(c);
         card.setClickable(true);
-        card.setElevation(Ui.dp(c, 10));
-        card.setBackground(Ui.round(Theme.dark ? 0xFF1C2822 : Theme.bg, 0));
-        float r = Ui.dp(c, 18);
-        ((android.graphics.drawable.GradientDrawable) card.getBackground()).setCornerRadii(new float[]{r, r, 0, 0, 0, 0, r, r});
-        card.setPadding(0, Ui.dp(c, 8), 0, Ui.dp(c, 8));
+        card.setElevation(Ui.dp(c, 12));
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Theme.cardA, Theme.cardB});
+        g.setCornerRadius(Ui.dp(c, 24));
+        g.setStroke(Ui.dp(c, 1), Theme.dark ? 0x1FFFFFFF : 0xCCFFFFFF);
+        card.setBackground(g);
+        card.setClipToOutline(true);
+        card.setPadding(0, Ui.dp(c, 10), 0, Ui.dp(c, 8));
         if (title != null) {
             TextView t = Ui.text(c, title, 16, Theme.kufiBold, Theme.accent);
             t.setPadding(Ui.dp(c, 16), Ui.dp(c, 8), Ui.dp(c, 16), Ui.dp(c, 8));
@@ -48,10 +53,11 @@ final class Panel {
         LinearLayout body = Ui.col(c);
         s.addView(body, new FrameLayout.LayoutParams(Ui.MATCH, Ui.WRAP));
         card.addView(s, new LinearLayout.LayoutParams(Ui.MATCH, 0, 1f) {{ height = Ui.WRAP; }});
-        int w = Math.min(Ui.dp(c, 320), host.getWidth() > 0 ? host.getWidth() - Ui.dp(c, 28) : Ui.dp(c, 300));
+        pad();
+        int full = host.getWidth() > 0 ? host.getWidth() : a.getResources().getDisplayMetrics().widthPixels;
+        int w = Math.min(Ui.dp(c, 320), full - layer.getPaddingLeft() - layer.getPaddingRight() - Ui.dp(c, 14));
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(w, Ui.WRAP, Gravity.BOTTOM | Gravity.RIGHT);
-        p.bottomMargin = Ui.dp(c, 14);
-        p.topMargin = Ui.dp(c, 14);
+        p.bottomMargin = p.topMargin = Ui.dp(c, 10);
         layer.addView(card, p);
         host.addView(layer, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
         card.setTranslationX(w);
@@ -60,6 +66,17 @@ final class Panel {
         card.animate().translationX(0).setDuration(180).start();
         return body;
     }
+
+    /** Keeps the card clear of the strip, the system bars and the keyboard. */
+    void pad() {
+        if (layer != null) layer.setPadding(a.insL, a.insT, a.barSpace(), a.insB);
+    }
+
+    boolean customizing() { return customizing; }
+    void customizing(boolean v) { customizing = v; }
+
+    /** Runs once, when this panel goes away for any reason. */
+    void onClose(Runnable r) { closed = r; }
 
     /** Fixed row under the scrolling part, closest to the thumb. */
     void footer(View v) {
@@ -74,6 +91,10 @@ final class Panel {
         LinearLayout k = card;
         layer = null;
         card = null;
+        Runnable done = closed;
+        closed = null;
+        customizing = false;
+        if (done != null) host.post(done);
         View f = l.findFocus();
         if (f != null) a.getSystemService(InputMethodManager.class).hideSoftInputFromWindow(f.getWindowToken(), 0);
         if (!animate) {
@@ -93,6 +114,7 @@ final class Panel {
         EditText e = new EditText(a);
         e.setTypeface(Theme.naskh);
         e.setTextSize(20);
+        Theme.ink(e);
         e.setTextColor(Theme.text);
         e.setSingleLine(true);
         e.setTextDirection(View.TEXT_DIRECTION_RTL);
