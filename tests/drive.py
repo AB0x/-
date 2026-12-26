@@ -96,7 +96,12 @@ def customise():
     check('thickness slider darkens the letters', c > a * 1.12, (round(a, 4), round(c, 4))); check('thicker, not bigger', before == after, (list(before.values()), list(after.values())))
     tap('خط أعرض'); shot('08c_wide_face'); tap('خط أميري')
     tap('الشريط'); shot('08d_custom_bar'); w0 = find('النص')['b']; slide('عرض الشريط', 0); shot('08e_slim'); w1 = find('النص')['b']; slide('عرض الشريط', 1); slide('حجم الأيقونات', 1); shot('08f_wide'); w2 = find('النص')['b']
-    check('bar width follows the slider', w1[2] - w1[0] < w0[2] - w0[0] < w2[2] - w2[0], (w0, w1, w2)); c0 = find('عرض الشريط', [n for n in nodes() if n['cls'] == 'android.widget.SeekBar'])['b']; check('card stays on screen beside a wide bar', c0[0] >= 40 and c0[2] <= w2[0], c0); slide('ارتفاع الأزرار', .6); shot('08g_lift'); check('buttons lift', find('النص')['b'][1] < w2[1] - 100)
+    check('bar width follows the slider', w1[2] - w1[0] < w0[2] - w0[0] < w2[2] - w2[0], (w0, w1, w2)); c0 = find('عرض الشريط', [n for n in nodes() if n['cls'] == 'android.widget.SeekBar'])['b']; check('card stays on screen beside a wide bar', c0[0] >= 40 and c0[2] <= w2[0], c0); slide('البعد عن أسفل الشاشة', .6); shot('08g_lift'); check('buttons lift', find('النص')['b'][1] < w2[1] - 100)
+    tap('استعادة الشكل الأول', wait=1.5); size = lambda: (lambda t, c: (t['b'][2] - t['b'][0], c['b'][1] - t['b'][1]))(find('النص'), find('الألوان'))
+    s0 = size(); slide('طول الشريط', .6); s1 = size(); shot('08l_long'); check('bar gets longer', s1[1] > s0[1] * 1.2 and s1[0] == s0[0], (s0, s1)); slide('طول الشريط', .1)
+    s0 = size(); slide('حجم الشريط كله', .7); s1 = size(); shot('08m_whole'); check('whole bar grows', s1[0] > s0[0] * 1.2 and s1[1] > s0[1] * 1.15, (s0, s1)); slide('حجم الشريط كله', .3)
+    s0 = size(); g = mid(find('تغيير حجم الشريط بالسحب')); sh(f'input swipe {g[0]} {g[1]} {g[0] - 70} {g[1] - 200} 700'); time.sleep(.6); s1 = size(); shot('08n_grip'); g2 = mid(find('تغيير حجم الشريط بالسحب'))
+    check('dragging the corner resizes the bar', s1[0] > s0[0] + 50 and s1[1] > s0[1] + 60, (s0, s1)); check('handle stays under the finger', abs(g2[0] - g[0] + 70) < 14 and abs(g2[1] - g[1] + 200) < 30, (g, g2))
     tap('الألوان'); shot('08h_colours'); tap('فجر'); shot('08i_dawn'); tap('استعادة الشكل الأول', wait=1.5); shot('08j_reset'); tap('تم'); time.sleep(.6); shot('08k_after')
     check('back to reading', find('نسخ') is not None and find('الفهرس') is not None)
 def pearl():
@@ -141,12 +146,44 @@ def search():
     shot('20_search'); sh('input keyevent 111'); time.sleep(.5)
     tap('دعاء الثبات على الهدى'); check('opens the result', find('١ من ١') is not None); time.sleep(1); shot('21_from_search')
 def others():
-    start(); tap('الإعدادات'); shot('22_settings'); right_side('settings'); tap('الألوان: التدرّج والوضع الداكن'); tap('داكن دائمًا', wait=2); shot('23_settings_dark'); tap('تم'); time.sleep(.6)
+    start(); tap('الإعدادات'); shot('22_settings'); right_side('settings'); tap('الخلفية: فاتح أو داكن أو بيج أو مخطوطة'); tap('داكن', wait=2); shot('23_settings_dark'); tap('تم'); time.sleep(.6)
     sh('input keyevent 4'); time.sleep(.7); shot('24_home_dark'); tap('المختصرات'); shot('25_panel_dark'); tap('آية الكرسي'); shot('26_reader_dark')
     sh('cmd uimode night yes'); start('--ei theme 0'); time.sleep(1); shot('30_follow_dark'); sh('cmd uimode night no'); time.sleep(1.5); shot('31_follow_light')
 def other_sizes():
     sh('wm size 720x1280; wm density 320'); start(); tap('آية الكرسي'); shot('32_small_reader'); tap('المختصرات'); shot('33_small_panel'); sh('wm size reset; wm density reset')
     sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); start(); time.sleep(1); shot('34_landscape'); b = find('المختصرات')['b']; check('buttons clear of the status bar on its side', b[1] >= 60 and find('الإعدادات') is not None, b); sh('settings put system user_rotation 0'); time.sleep(1)
+def grounds():
+    start(); tap('الإعدادات'); tap('الخلفية: فاتح أو داكن أو بيج أو مخطوطة'); tap('بيج مريح للعين', wait=1.5); shot('45_beige_panel'); tap('تم'); time.sleep(.5); start(); shot('45_beige_home'); tap('آية الكرسي'); shot('45_beige_reader')
+    tap('الشكل'); tap('الألوان'); tap('مخطوطة قديمة', wait=1.5); shot('46_scroll_panel'); tap('تم'); time.sleep(.5); shot('46_scroll_reader'); start(); shot('46_scroll_home'); tap('المختصرات'); shot('46_scroll_shortcuts'); tap('سورة الملك'); time.sleep(.5); shot('46_scroll_mulk')
+    start('--es q الصلاة'); time.sleep(1.5); sh('input keyevent 111'); time.sleep(.5); shot('46_scroll_search'); start(); tap('الإعدادات'); shot('46_scroll_settings')
+    from PIL import Image
+    px = lambda n: Image.open(f'{OUT}/{n}.png').convert('RGB').crop((int(W * .3), int(H * .75), int(W * .6), int(H * .8))); b, s = px('45_beige_reader'), px('46_scroll_reader')
+    m = b.resize((1, 1)).getpixel((0, 0)); check('beige ground', m[0] > 235 and 20 < m[0] - m[2] < 60, m); m = s.resize((1, 1)).getpixel((0, 0)); check('scroll ground', 200 < m[0] < 245 and 45 < m[0] - m[2] < 100, m)
+    r = [h - l for l, h in s.getextrema()]; check('texture there but calm', 6 <= max(r) <= 60, r)
+    sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); start(); time.sleep(1); shot('46_scroll_landscape'); sh('settings put system user_rotation 0'); time.sleep(1); start('--ei theme 0')
+def scroll_bar():
+    start(); time.sleep(1); x, down = 34, int(H * .3); bar = find('المختصرات')['b'][0]
+    first = lambda: min(int(re.match(r'\d+', n['text']).group()) for n in nodes() if re.match(r'\d+- .*تجريبي$', n['text']))
+    sh(f'input swipe {W // 2} {int(H * .7)} {W // 2} {int(H * .5)} 200; input swipe {bar - 45} 230 {bar - 45} {230 + down} 600'); time.sleep(.8); a = texts(); shot('47_right_side'); check('nothing to grab beside the buttons', find('145- باب تجريبي') is None and find('المختصرات') is not None and any('مقدمة' in t or 'أذكار' == t for t in a), a[:6])
+    start(); time.sleep(1); sh(f'input swipe {W // 2} {int(H * .7)} {W // 2} {int(H * .55)} 200; screencap -p /sdcard/s.png; input swipe {x} 215 {x} {int(H * .93)} 900'); time.sleep(.8); open(f'{OUT}/48_left_thumb.png', 'wb').write(adb('exec-out', 'cat', '/sdcard/s.png', raw=True)); shot('48_left_end')
+    check('left scroll bar reaches the end', find('145- باب تجريبي') is not None, texts()[:4])
+def logged(k): return re.findall(k + r' (\S+)', sh('logcat -d -s ADHKAR'))
+def daily():
+    sh('logcat -c'); start(); tap('الإعدادات'); tap('إشعار من «كتاب جامع الدعاء»: متوقف'); shot('50_daily_off'); right_side('daily'); slide('عدد المرات', .25); time.sleep(1.5); shot('51_daily_ask')
+    check('permission asked only now', find('Allow') is not None); tap('Allow', wait=1.5); shot('52_daily_on'); t = texts(); check('times shown', any(x.startswith('الأوقات تقريبًا: ٨ ص، ') and x.endswith('، ٩ م') for x in t), t); say(logged('DAILY NEXT'))
+    check('alarm set', 'SHOW_HADITH' in sh('dumpsys alarm')); tap('أظهر حديثًا الآن', wait=1.5); ids = logged('DAILY SHOWN'); check('shown now', len(ids) == 1, ids)
+    import json; c = json.loads(adb('exec-out', 'run-as', PKG, 'cat', 'files/content.json', raw=True).decode('utf-8')); page = {f"{h['id']}#{i}": (b['title'], h['title'], p) for b in c['books'] for h in b['chapters'] for i, p in enumerate(h['pages'])}
+    b, h, p = page[ids[0]]; check('from the right book', b == 'كتاب جامع الدعاء', (b, h)); sh('input keyevent 3; cmd statusbar expand-notifications'); time.sleep(2); shot('53_shade')
+    flat = lambda s: re.sub(r'\s+', ' ', s).strip(); n = [x for x in nodes() if x['text'] and (flat(x['text']) in flat(p['body']) or flat(p['body']) in flat(x['text'])) and len(x['text']) > 8]; check('text in the notification is the text of the page', bool(n), [x['text'][:60] for x in n])
+    x, y = mid(find(p['title'] or h)); sh(f'input tap {x} {y}'); time.sleep(2.5); shot('54_opened'); check('tap opens the page', any(flat(x) == flat(p['body']) for x in texts()))
+    sh('input keyevent 3'); adb('root'); time.sleep(4); adb('wait-for-device'); at = logged('DAILY NEXT')[-1]; sh('settings put global auto_time 0'); d = re.match(r'(\d+)-(\d+)-(\d+)T(\d+):(\d+)', at).groups(); import datetime as dt
+    w = dt.datetime(*map(int, d)) - dt.timedelta(minutes=2); say('alarm', at, 'clock now', sh(f'date {w:%m%d%H%M%Y}.30').strip())
+    for _ in range(30):
+        time.sleep(10)
+        if len(logged('DAILY SHOWN')) > 1: break
+    ids = logged('DAILY SHOWN'); say(sh('date').strip(), ids, logged('DAILY NEXT')); check('arrives by itself at its time', len(ids) == 2 and ids[0] != ids[1], ids)
+    k = len(logged('DAILY NEXT')); check('next time set after showing', logged('DAILY NEXT')[-1] > at, logged('DAILY NEXT')[-2:]); sh(f'am broadcast -a android.intent.action.BOOT_COMPLETED -p {PKG}'); time.sleep(3); check('set again after a restart', len(logged('DAILY NEXT')) == k + 1)
+    start(); tap('الإعدادات'); tap('إشعار من «كتاب جامع الدعاء»', exact=False); tap('الكتاب: كتاب جامع الدعاء'); shot('55_daily_books'); sh('input keyevent 4'); time.sleep(.5); tap('إشعار من «كتاب جامع الدعاء»', exact=False); slide('عدد المرات', -.05); time.sleep(.6); check('off cancels the alarm', find('متوقف') is not None and 'SHOW_HADITH' not in re.sub(r'(?s)(Past-due|Alarm Stats|Recent|Top).*', '', sh('dumpsys alarm').split('Alarm Stats')[0]))
 def original():
     start(); tap('لم تُنقل بعد', exact=False); shot('27_import_missing'); check('says original is missing', find('المتجر') is not None)
     say(adb('install', 'stub.apk', t=120).strip())
@@ -183,6 +220,6 @@ def old_report():
 
 say('screen', W, H, adb('install', '-r', 'app/build/outputs/apk/debug/app-debug.apk', t=180).strip())
 sh('settings put secure immersive_mode_confirmations confirmed; settings put global hide_error_dialogs 1'); time.sleep(20); start(); sh('input keyevent 4')
-for f in (home, pearl, home, shortcuts_panel, paging, bookmark_note, select_part, customise, edit_shortcuts, add_from_reader, lists, search, others, other_sizes, original, old_report): step(f)
+for f in (home, pearl, home, shortcuts_panel, paging, bookmark_note, select_part, customise, edit_shortcuts, add_from_reader, lists, search, others, grounds, other_sizes, original, scroll_bar, daily, old_report): step(f)
 c = sh('logcat -d -b crash'); open(f'{OUT}/crash.txt', 'w').write(c); check('no crash', PKG not in c)
 say('FAILS', fails)

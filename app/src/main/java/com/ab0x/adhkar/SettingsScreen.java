@@ -48,8 +48,12 @@ final class SettingsScreen extends Screen {
 
         head("تخصيص الشكل");
         v.addView(Ui.item(a, R.drawable.ic_text, "النص: السُّمك والحجم والخط", Theme.text, x -> Customize.open(a, Customize.TEXT)));
-        v.addView(Ui.item(a, R.drawable.ic_bar, "شريط الأزرار: العرض والأيقونات", Theme.text, x -> Customize.open(a, Customize.BAR)));
-        v.addView(Ui.item(a, R.drawable.ic_palette, "الألوان: التدرّج والوضع الداكن", Theme.text, x -> Customize.open(a, Customize.COLORS)));
+        v.addView(Ui.item(a, R.drawable.ic_bar, "شريط الأزرار: الحجم والأيقونات", Theme.text, x -> Customize.open(a, Customize.BAR)));
+        v.addView(Ui.item(a, R.drawable.ic_palette, "الخلفية: فاتح أو داكن أو بيج أو مخطوطة", Theme.text, x -> Customize.open(a, Customize.COLORS)));
+
+        head("حديث اليوم");
+        String from = Daily.sourceName(a);
+        v.addView(Ui.item(a, R.drawable.ic_s_book, (from.isEmpty() ? "إشعار يومي" : "إشعار من «" + from + "»") + ": " + DailyPanel.count(store().dailyCount()), Theme.text, x -> DailyPanel.open(a, () -> { if (a.top() == this) render(); })));
 
         head("القراءة");
         boolean k = store().keepOn();
@@ -71,7 +75,7 @@ final class SettingsScreen extends Screen {
 
         View about = Ui.text(a, "النص المعروض: " + content().source
                 + (content().sample ? "\nنص القرآن من مشروع quran-json (رخصة CC BY 4.0)، وقورن بنسخة ثانية فتطابقا." : "")
-                + "\nالخطوط: Amiri وNoto Kufi Arabic وReem Kufi، والخط الأعرض معدّل عن Scheherazade New من SIL (رخصة OFL). الأيقونات: Material Icons (رخصة Apache 2.0). نموذج البحث مُدرَّب على نصوص hadith-api المفتوحة.\nالتطبيق يعمل دون إنترنت ولا يطلب أي إذن.\nالإصدار " + ArabicText.digits(BuildConfig.VERSION_NAME), 12.5f, Theme.kufi, Theme.muted);
+                + "\nالخطوط: Amiri وNoto Kufi Arabic وReem Kufi، والخط الأعرض معدّل عن Scheherazade New من SIL (رخصة OFL). الأيقونات: Material Icons (رخصة Apache 2.0). نموذج البحث مُدرَّب على نصوص hadith-api المفتوحة.\nالتطبيق يعمل دون إنترنت، ولا يطلب إلا إذن الإشعارات إذا شغّلت «حديث اليوم».\nالإصدار " + ArabicText.digits(BuildConfig.VERSION_NAME), 12.5f, Theme.kufi, Theme.muted);
         about.setPadding(Ui.dp(a, 20), Ui.dp(a, 24), Ui.dp(a, 12), 0);
         v.addView(about);
     }

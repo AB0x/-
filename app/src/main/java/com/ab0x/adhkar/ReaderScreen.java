@@ -167,7 +167,7 @@ final class ReaderScreen extends Screen implements SwipeFrame.Listener {
         text.setTextIsSelectable(true);
         text.setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE);
         text.setLineSpacing(0, store().spacing() / 100f);
-        text.setHighlightColor(Theme.dark ? 0x665CCB97 : 0x550F7A4A);
+        text.setHighlightColor(Theme.select);
         v.addView(text, Ui.lp(Ui.MATCH, Ui.WRAP));
 
         notes = null;

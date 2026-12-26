@@ -37,6 +37,8 @@ public class MainActivity extends Activity {
     java.util.function.Supplier<java.util.List<Rail.Item>> railOverride;
     Rail rail;
     Panel panel;
+    private FrameLayout root;
+    private Grip grip;
     private LinearLayout bar;
     private Runnable hideBar;
 
@@ -65,6 +67,7 @@ public class MainActivity extends Activity {
         if (b == null) handle(getIntent());
         Launcher.sync(this);
         Search.warm(this);
+        Daily.schedule(this);
         if (Content.get(this).sample && Original.installed(this)) importBook();
     }
 
@@ -137,6 +140,7 @@ public class MainActivity extends Activity {
     }
 
     private void buildFrame() {
+        splash();
         bar = null;
         getWindow().setBackgroundDrawable(new ColorDrawable(Theme.mix(Theme.toneA, Theme.toneB, 0.5f)));
         FrameLayout root = new FrameLayout(this);
@@ -155,6 +159,9 @@ public class MainActivity extends Activity {
         root.addView(overlay, all);
         rail = new Rail(this);
         root.addView(rail, new FrameLayout.LayoutParams(Ui.dp(this, Rail.space(this)), Ui.MATCH, Gravity.RIGHT));
+        rail.moved = () -> { if (grip != null) grip.place(); };
+        grip = null;
+        this.root = root;
         setContentView(root);
         panel = new Panel(this, overlay);
         layout();
@@ -184,6 +191,22 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** The handle that resizes the strip, shown only while it is being customised. */
+    void grip(Grip g) {
+        if (grip != null) root.removeView(grip);
+        grip = g;
+        if (g == null) return;
+        root.addView(g, new FrameLayout.LayoutParams(Ui.dp(this, Grip.SIZE), Ui.dp(this, Grip.SIZE), Gravity.TOP | Gravity.LEFT));
+        g.place();
+    }
+
+    /** The start-up screen takes the chosen ground too, so opening the app does not flash white. */
+    private void splash() {
+        if (Build.VERSION.SDK_INT < 31) return;
+        int t = Store.get(this).theme();
+        getSplashScreen().setSplashScreenTheme(t == 1 ? R.style.Splash_Light : t == 2 ? R.style.Splash_Dark : t == 3 ? R.style.Splash_Beige : t == 4 ? R.style.Splash_Scroll : R.style.App);
+    }
+
     /** Room taken on the right by the strip and the screen edge. */
     int barSpace() { return Ui.dp(this, Rail.space(this)) + insR; }
 
@@ -192,6 +215,7 @@ public class MainActivity extends Activity {
         body.setPadding(insL, insT, barSpace() - Ui.dp(this, Rail.GAP - 1), insB);
         ((FrameLayout.LayoutParams) rail.getLayoutParams()).rightMargin = insR;
         ((FrameLayout.LayoutParams) rail.getLayoutParams()).topMargin = insT;
+        rail.getLayoutParams().width = Ui.dp(this, Rail.space(this));
         rail.requestLayout();
         padRail();
         panel.pad();
@@ -306,8 +330,25 @@ public class MainActivity extends Activity {
         if (BuildConfig.DEBUG && i != null) Debug.handle(this, i);
     }
 
-    /** Opens a shortcut target: a chapter id, a book id, or "search". */
+    static final String PAGE = "page:";
+    static final int ASK = 7;
+    /** Runs once the user has answered the notification permission. */
+    Runnable answered;
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] what, int[] got) {
+        super.onRequestPermissionsResult(code, what, got);
+        if (code == ASK && answered != null) answered.run();
+        answered = null;
+    }
+
+    /** Opens a shortcut target: a chapter id, a book id, "search", or one page (from the hadith of the day). */
     void go(String target) {
+        if (target.startsWith(PAGE)) {
+            Content.Page p = Content.get(this).page(target.substring(PAGE.length()));
+            if (p != null) push(new ReaderScreen(this, p, null));
+            return;
+        }
         if ("search".equals(target)) {
             push(new SearchScreen(this));
             return;
@@ -378,7 +419,7 @@ public class MainActivity extends Activity {
         if (bar != null) overlay.removeView(bar);
         if (hideBar != null) overlay.removeCallbacks(hideBar);
         LinearLayout b = bar = Ui.row(this);
-        b.setBackground(Ui.round(Theme.dark ? 0xFF2A3A32 : 0xFF1D2B24, Ui.dp(this, 18)));
+        b.setBackground(Ui.round(Theme.toast, Ui.dp(this, 18)));
         b.setElevation(Ui.dp(this, 6));
         b.setPadding(Ui.dp(this, 6), Ui.dp(this, 4), Ui.dp(this, 14), Ui.dp(this, 4));
         if (action != null) { // action first = right side

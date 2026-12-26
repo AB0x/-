@@ -39,7 +39,7 @@ final class Inlay extends View {
         tiles.rewind();
         float t = Ui.dp(getContext(), 46);
         for (float y = 0; y < h + t; y += t) for (float x = w; x > -t; x -= t) star(tiles, x, y, t / 2);
-        int c = Theme.accent & 0xFFFFFF;
+        int c = Theme.ornament & 0xFFFFFF;
         p.setShader(new LinearGradient(w * 0.62f, 0, w * 0.4f, h * 0.95f, 0x4D000000 | c, c, Shader.TileMode.CLAMP));
     }
 
@@ -63,7 +63,7 @@ final class Inlay extends View {
             float r = Math.min(b.width(), b.height()) / 2f - px;
             Path d = new Path();
             star(d, b.exactCenterX(), b.exactCenterY(), r);
-            q.setColor(Theme.accent);
+            q.setColor(Theme.ornament);
             q.setStyle(Paint.Style.STROKE);
             q.setStrokeWidth(px * 1.3f);
             k.drawPath(d, q);
@@ -92,7 +92,7 @@ final class Inlay extends View {
         @Override
         protected void onDraw(Canvas k) {
             float w = getWidth(), cy = getHeight() / 2f, px = Ui.dp(getContext(), 1), gap = px * 15, len = Math.min(w / 2 - gap, px * 82), cx = w / 2;
-            int c = Theme.accent, off = c & 0xFFFFFF;
+            int c = Theme.ornament, off = c & 0xFFFFFF;
             q.setShader(new LinearGradient(cx - gap - len, 0, cx - gap, 0, off, c, Shader.TileMode.CLAMP));
             k.drawRect(cx - gap - len, cy - px / 2, cx - gap, cy + px / 2, q);
             q.setShader(new LinearGradient(cx + gap, 0, cx + gap + len, 0, c, off, Shader.TileMode.CLAMP));

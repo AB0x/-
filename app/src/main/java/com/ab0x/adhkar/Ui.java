@@ -14,7 +14,11 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.TextView;
+
+import java.util.function.IntConsumer;
+import java.util.function.IntFunction;
 
 /** Small helpers for building screens in code. */
 final class Ui {
@@ -48,7 +52,6 @@ final class Ui {
 
     static ScrollView scroll(Context c) {
         ScrollView s = new ScrollView(c);
-        s.setVerticalScrollbarPosition(View.SCROLLBAR_POSITION_RIGHT);
         soften(s);
         return s;
     }
@@ -57,6 +60,7 @@ final class Ui {
     static void soften(View v) {
         v.setVerticalFadingEdgeEnabled(true);
         v.setFadingEdgeLength(dp(v.getContext(), 22));
+        v.setVerticalScrollbarPosition(View.SCROLLBAR_POSITION_LEFT); // away from the buttons and the thumb that presses them
         v.setScrollBarStyle(View.SCROLLBARS_OUTSIDE_OVERLAY);
         v.setScrollBarSize(dp(v.getContext(), 3));
         if (android.os.Build.VERSION.SDK_INT >= 29) {
@@ -89,10 +93,40 @@ final class Ui {
     }
 
     /** Touch feedback over an optional background. */
-    static Drawable touch(Context c, Drawable bg, float radiusDp) { return touch(c, bg, radiusDp, Theme.dark ? 0x33FFFFFF : 0x220E4A33); }
+    static Drawable touch(Context c, Drawable bg, float radiusDp) { return touch(c, bg, radiusDp, Theme.press); }
 
     static Drawable touch(Context c, Drawable bg, float radiusDp, int press) {
         return new RippleDrawable(ColorStateList.valueOf(press), bg, round(Color.WHITE, dp(c, radiusDp)));
+    }
+
+    /** Name, value and a slider under them. end runs when the finger lifts. */
+    static SeekBar slider(Context c, LinearLayout to, String name, int min, int max, int value, IntFunction<String> show, IntConsumer change, Runnable end) {
+        LinearLayout k = col(c), top = row(c);
+        k.setPadding(dp(c, 18), dp(c, 6), dp(c, 18), dp(c, 8));
+        top.addView(text(c, name, 15, Theme.kufi, Theme.text), grow());
+        TextView v = text(c, show.apply(value), 15, Theme.kufiBold, Theme.accent);
+        top.addView(v, lp(WRAP, WRAP));
+        k.addView(top, lp(MATCH, WRAP));
+        SeekBar s = new SeekBar(c);
+        s.setMin(min);
+        s.setMax(max);
+        s.setProgress(value);
+        s.setContentDescription(name);
+        s.setThumbTintList(ColorStateList.valueOf(Theme.accent));
+        s.setProgressTintList(ColorStateList.valueOf(Theme.accent));
+        s.setProgressBackgroundTintList(ColorStateList.valueOf(Theme.muted));
+        s.setPadding(dp(c, 12), dp(c, 8), dp(c, 12), dp(c, 8));
+        s.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar x, int p, boolean user) {
+                v.setText(show.apply(p));
+                if (user) change.accept(p);
+            }
+            @Override public void onStartTrackingTouch(SeekBar x) { x.getParent().requestDisallowInterceptTouchEvent(true); }
+            @Override public void onStopTrackingTouch(SeekBar x) { if (end != null) end.run(); }
+        });
+        k.addView(s, lp(MATCH, WRAP));
+        to.addView(k, lp(MATCH, WRAP));
+        return s;
     }
 
     static View line(Context c) {

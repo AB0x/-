@@ -40,7 +40,7 @@ final class Panel {
         card.setElevation(Ui.dp(c, 12));
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Theme.cardA, Theme.cardB});
         g.setCornerRadius(Ui.dp(c, 24));
-        g.setStroke(Ui.dp(c, 1), Theme.dark ? 0x1FFFFFFF : 0xCCFFFFFF);
+        g.setStroke(Ui.dp(c, 1), Theme.cardLine);
         card.setBackground(g);
         card.setClipToOutline(true);
         card.setPadding(0, Ui.dp(c, 10), 0, Ui.dp(c, 8));

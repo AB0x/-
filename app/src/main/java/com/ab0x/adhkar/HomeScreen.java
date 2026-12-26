@@ -93,7 +93,6 @@ final class HomeScreen extends Screen {
         l.setHeaderDividersEnabled(false);
         l.setFooterDividersEnabled(false);
         l.setSelector(Ui.touch(a, null, 0));
-        l.setVerticalScrollbarPosition(View.SCROLLBAR_POSITION_RIGHT);
         l.setClipToPadding(false);
         l.setPadding(0, 0, 0, Ui.dp(a, 24));
         Ui.soften(l);
