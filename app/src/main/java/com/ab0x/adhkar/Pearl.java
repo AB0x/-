@@ -7,7 +7,6 @@ import android.graphics.BitmapFactory;
 import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
-import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffXfermode;
@@ -24,7 +23,7 @@ import android.view.View;
  */
 final class Pearl extends View {
     private static final long STEP = 500, BREATH = 170_000, CIRCLE = 330_000, DRIFT = 211_000;
-    private final Paint ground = new Paint(Paint.DITHER_FLAG), sheen = new Paint(Paint.DITHER_FLAG);
+    private final Paint ground = new Paint(Paint.DITHER_FLAG), sheen = new Paint(Paint.DITHER_FLAG), smooth = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Runnable tick = this::tick;
     private boolean live;
 
@@ -58,46 +57,46 @@ final class Pearl extends View {
 
     // ---- the old scroll: a stained sheet, fibres over it, and the sheet curling away at top and bottom ----
 
-    private static Bitmap sheet;
-    private Paint leaf, grain;
+    private static Bitmap leaf;
+    private static int leafW, leafH;
 
-    static Bitmap sheet(Context c) {
-        if (sheet == null) sheet = BitmapFactory.decodeResource(c.getResources(), R.drawable.scroll_sheet);
-        return sheet;
-    }
-
-    private void scroll(Canvas k, float w, float h) {
-        if (grain == null) {
-            leaf = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
-            grain = new Paint(Paint.FILTER_BITMAP_FLAG);
-            BitmapShader s = new BitmapShader(BitmapFactory.decodeResource(getResources(), R.drawable.scroll_grain), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
-            Matrix m = new Matrix();
-            m.setScale(Ui.dp(getContext(), 256) / 512f, Ui.dp(getContext(), 256) / 512f);
-            s.setLocalMatrix(m);
-            grain.setShader(s);
-            grain.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.MULTIPLY));
-        }
-        k.save();
+    /** Made once for a screen size and then drawn as one picture. */
+    private static Bitmap leaf(Context c, int w, int h) {
+        if (leaf != null && leafW == w && leafH == h) return leaf;
+        float k = Math.min(1f, 2f / c.getResources().getDisplayMetrics().density); // the fibres hold two pixels for each dp
+        int bw = Math.max(1, Math.round(w * k)), bh = Math.max(1, Math.round(h * k));
+        Bitmap b = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
+        Canvas d = new Canvas(b);
+        Paint p = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
+        Bitmap sheet = BitmapFactory.decodeResource(c.getResources(), R.drawable.scroll_sheet);
+        d.save();
         if (w > h) { // the sheet is tall: turn it on a wide screen
-            k.translate(w, 0);
-            k.rotate(90);
-            k.drawBitmap(sheet(getContext()), null, new RectF(0, 0, h, w), leaf);
-        } else k.drawBitmap(sheet(getContext()), null, new RectF(0, 0, w, h), leaf);
-        k.restore();
-        k.drawRect(0, 0, w, h, grain);
-        float r = Ui.dp(getContext(), 30);
-        int[] c = {0x666B451C, 0x338A5F2C, 0x55FFF3D0, 0x00FFF3D0};
-        ground.setShader(new LinearGradient(0, 0, 0, r, c, new float[]{0, .45f, .7f, 1}, Shader.TileMode.CLAMP));
-        k.drawRect(0, 0, w, r, ground);
-        ground.setShader(new LinearGradient(0, h, 0, h - r, c, new float[]{0, .45f, .7f, 1}, Shader.TileMode.CLAMP));
-        k.drawRect(0, h - r, w, h, ground);
+            d.translate(bw, 0);
+            d.rotate(90);
+            d.drawBitmap(sheet, null, new RectF(0, 0, bh, bw), p);
+        } else d.drawBitmap(sheet, null, new RectF(0, 0, bw, bh), p);
+        d.restore();
+        Paint g = new Paint();
+        g.setShader(new BitmapShader(BitmapFactory.decodeResource(c.getResources(), R.drawable.scroll_grain), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT));
+        g.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.MULTIPLY));
+        d.drawRect(0, 0, bw, bh, g);
+        float r = Ui.dp(c, 30) * k;
+        int[] roll = {0x666B451C, 0x338A5F2C, 0x55FFF3D0, 0x00FFF3D0};
+        float[] at = {0, .45f, .7f, 1};
+        p.setShader(new LinearGradient(0, 0, 0, r, roll, at, Shader.TileMode.CLAMP));
+        d.drawRect(0, 0, bw, r, p);
+        p.setShader(new LinearGradient(0, bh, 0, bh - r, roll, at, Shader.TileMode.CLAMP));
+        d.drawRect(0, bh - r, bw, bh, p);
+        leafW = w;
+        leafH = h;
+        return leaf = b;
     }
 
     @Override
     protected void onDraw(Canvas k) {
         float w = getWidth(), h = getHeight();
         if (Theme.look == Theme.SCROLL) {
-            scroll(k, w, h);
+            if (w > 0 && h > 0) k.drawBitmap(leaf(getContext(), getWidth(), getHeight()), null, new RectF(0, 0, w, h), smooth);
             return;
         }
         long now = moves() ? SystemClock.elapsedRealtime() : 0;
