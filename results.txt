@@ -1,0 +1,112 @@
+screen 1080 2400 Performing Streamed Install
+Success
+PASS buttons on the right: home []
+PASS bar order on home [1472, 1623, 1775, 1927, 2079, 2231]
+PASS button names shown on home 
+PASS sample notice shown 
+PASS colour drift unseen in a second 2
+PASS colour drift over 40 s 9
+tones ((241, 243, 243), (233, 239, 242)) ((238, 244, 247), (241, 240, 239))
+PASS drift costs few redraws 87
+PASS buttons on the right: home []
+PASS bar order on home [1472, 1623, 1775, 1927, 2079, 2231]
+PASS button names shown on home 
+PASS sample notice shown 
+PASS buttons on the right: panel []
+PASS shortcut opens chapter 
+PASS buttons on the right: reader []
+PASS bar order on reader [1472, 1623, 1775, 1927, 2079, 2231]
+PASS button names shown on reader 
+PASS shortcuts button at the same height everywhere {'home': 1472, 'reader': 1472}
+PASS swipe right goes to next page 
+PASS next button 
+PASS swipe left goes back a page 
+PASS quick flicks all count 
+PASS previous button 
+PASS bookmark lit 
+PASS note shown on page 
+PASS copy menu in Arabic 
+PASS buttons on the right: customise []
+PASS tabs on the bar 
+PASS thickness slider darkens the letters (0.0624, 0.1158)
+PASS thicker, not bigger ([[53, 136, 870, 2189]], [[53, 136, 870, 2189]])
+PASS bar width follows the slider ([904, 1598, 1062, 1648], [948, 1725, 1061, 1833], [754, 1398, 1061, 1448])
+PASS card stays on screen beside a wide bar [84, 1091, 689, 1180]
+PASS buttons lift 
+PASS bar gets longer ((158, 304), (158, 430))
+PASS whole bar grows ((158, 310), (218, 404))
+PASS dragging the corner resizes the bar ((160, 316), (226, 384))
+PASS handle stays under the finger ((885, 1248), (819, 1027))
+PASS back to reading 
+PASS buttons on the right: edit []
+before ['آية الكرسي', 'سورة الملك', 'آيات في فضل الذكر', 'دعاء خير الدنيا والآخرة']
+added ['آية الكرسي', 'سورة الملك', 'آيات في فضل الذكر', 'دعاء خير الدنيا والآخرة', 'سورة الناس', 'أدعية من القرآن']
+PASS added to list 
+dragged ['سورة الملك', 'آيات في فضل الذكر', 'آية الكرسي', 'دعاء خير الدنيا والآخرة', 'سورة الناس', 'أدعية من القرآن']
+PASS drag reorders 
+PASS buttons on the right: item menu []
+renamed ['سورة الملكX1', 'آيات في فضل الذكر', 'آية الكرسي', 'دعاء خير الدنيا والآخرة', 'سورة الناس', 'أدعية من القرآن']
+PASS rename 
+PASS undo delete 
+PASS delete 
+PASS kept after restart ['سورة الملكX1', 'آية الكرسي', 'دعاء خير الدنيا والآخرة', 'سورة الناس', 'أدعية من القرآن']
+PASS launcher shortcuts follow 
+PASS add from reader 
+PASS buttons on the right: saved []
+PASS bookmark listed 
+PASS buttons on the right: notes []
+PASS note listed 
+PASS back returns to index 
+PASS search الكتاب عدد الصفحات: ٢
+PASS search السماوات عدد الصفحات: ٤
+PASS search ربنا عدد الصفحات: ١٢
+PASS opens the result 
+PASS buttons on the right: settings []
+PASS beige ground (244, 233, 211)
+PASS scroll ground (234, 217, 180)
+PASS texture there but calm [20, 18, 18]
+PASS buttons clear of the status bar on its side [2224, 283, 2382, 430]
+PASS says original is missing 
+Performing Streamed Install
+Success
+PASS import runs by itself 
+--------- beginning of main
+12-26 17:42:46.127  9626  9657 I ADHKAR  : SEARCH READY 3955 ms, 659 words
+12-26 17:42:46.356  9626  9657 I ADHKAR  : SEARCH READY 228 ms, 347 words
+
+PASS every page identical to the source (383, [])
+PASS every chapter under its own book []
+PASS notice gone 
+PASS buttons on the right: book index []
+PASS new shortcuts ['أذكار', 'المقدمة', 'ترجمة المؤلف', 'مقدمة الطبعة الرابعة', 'مقدمة الطبعة الثانية', 'مقدمة الطبعة الأولى', 'الذكر', 'فضل الذكر', '1- فضل التسبيح والتحميد والتكبير والتهليل', '7- باب تجريبي', '8- باب تجريبي', '9- باب تجريبي', '10- باب تجريبي', 'المختصرات', 'أذكار الصباح والمساء', 'أذكار الصلاة', 'أذكار النوم', 'أذكار المسافر', 'أذكار المرض والموت وما يتعلق بهما', 'دعاء الكرب والدعاء عند الأمور المهمة', 'تعديل القائمة', 'المختصرات', 'الفهرس', 'المحفوظات', 'الملاحظات', 'بحث', 'الإعدادات']
+PASS book shortcut opens its section 
+PASS search by meaning: أذان ['10- ما يقول من سمع المؤذن', '   الإِِعادة\xa0 </div> \xa0 (71) \u200f، 😀 [44]- \u200f، \r  نَصٌّ تَجْرِيبِيٌّ لَا الإِِعادة«قوس»نَصٌّ تَجْرِيبِيٌّ1438هـ"اقتباس"نَصٌّ تَجْرِيبِيٌّ ﴿قوس﴾ «قوس»ﷺ، خط\\مائل هُدࣰى خط\\مائل {"a":1}، …']
+PASS search by meaning: الاذان ['10- ما يقول من سمع المؤذن', '   الإِِعادة\xa0 </div> \xa0 (71) \u200f، 😀 [44]- \u200f، \r  نَصٌّ تَجْرِيبِيٌّ لَا الإِِعادة«قوس»نَصٌّ تَجْرِيبِيٌّ1438هـ"اقتباس"نَصٌّ تَجْرِيبِيٌّ ﴿قوس﴾ «قوس»ﷺ، خط\\مائل هُدࣰى خط\\مائل {"a":1}، …']
+PASS search by meaning: سيارة ['6- تكبير المسافر إذا صعد وتسبيحة إذا هبط', '(71)\xa0\t«قوس» الإِِعادة هُدࣰى \xa0 😀ٱلرَّسۡمُ \t{"a":1}</div> \'مفرد\' {"a":1} \r  1438هـ هُدࣰى{"a":1} خط\\مائل &amp;\xa0\u200f، &amp;نَصٌّ تَجْرِيبِيٌّ \t 1438هـالإِِعادة نصّ للفحص [44]-، …']
+PASS search by meaning: مكتئب ['2- دعاء الكرب والدعاء عند الأمور المهمة', '</div>&amp;هُدࣰى، الإِِعادة \t 😀 نَصٌّ تَجْرِيبِيٌّ {"a":1} ٱلرَّسۡمُﷺ، 1438هـ ']
+PASS both chapters on sorrow listed ['2- دعاء الكرب والدعاء عند الأمور المهمة', '</div>&amp;هُدࣰى، الإِِعادة \t 😀 نَصٌّ تَجْرِيبِيٌّ {"a":1} ٱلرَّسۡمُﷺ، 1438هـ ', 'كتاب الأذكار والدعوات للأمور العارضات  ·  قريب في المعنى', '3- دعاء الهم', "﴿قوس﴾، ﴿قوس﴾</div> 😀 الإِِعادة، خط\\مائل لَا، ﴿قوس﴾ 'مفرد'، (71)، مـــد، </div>، (71)٣/٤، ﷺ 1438هـمـــد، (71) ٱلرَّسۡمُ، نَصٌّ تَجْرِيبِيٌّ هُدࣰى، \xa0😀، 1438هـ، (71) \t\t مـــد …", 'كتاب تجريبي 18  ·  قريب في المعنى', '3- دعاء الهم', 'عدد الصفحات: ٣', 'مكتئب', 'المختصرات', 'الفهرس', 'مسح', 'رجوع']
+PASS search by meaning: صداع ['1- ما يقوله المريض وما يقال عنده ويُقرأ عليه', 'هُدࣰى \u200f(71) ']
+PASS search ready quickly [('2129', '347'), ('2502', '347'), ('2375', '347')]
+PASS texts stay after removing the original 
+PASS nothing to grab beside the buttons ['أذكار', 'المقدمة', 'ترجمة المؤلف', 'مقدمة الطبعة الرابعة', 'مقدمة الطبعة الثانية', 'مقدمة الطبعة الأولى']
+PASS left scroll bar reaches the end ['134- باب تجريبي', '135- باب تجريبي', '136- باب تجريبي', '137- باب تجريبي']
+PASS buttons on the right: daily []
+PASS permission asked only now 
+PASS times shown ['الإعدادات', 'المختصرات', 'تعديل قائمة المختصرات', 'تخصيص الشكل', 'النص: السُّمك والحجم والخط', 'شريط الأزرار: الحجم والأيقونات', 'الخلفية: فاتح أو داكن أو بيج أو مخطوطة', 'حديث اليوم', 'إشعار من «كتاب جامع الدعاء»: ٣ مرات في اليوم', 'القراءة', 'إبقاء الشاشة مضاءة أثناء القراءة', 'النصوص', 'إعادة نقل النصوص من الأصل', 'رموز مصادر الأحاديث', 'النص المعروض: حصن المؤمن من أذكار وأدعية النبي ﷺ، للشيخ أبي عبد الرحمن عبد الله بن أحمد الإرياني. نُقل من تطبيق «حصن المؤمن» الإصدار 1.0.9\nالخطوط: Amiri وNoto Kufi Arabic وReem Kufi، والخط الأعرض معدّل عن Scheherazade New من SIL (رخصة OFL). الأيقونات: Material Icons (رخصة Apache 2.0). نموذج البحث مُدرَّب على نصوص hadith-api المفتوحة.\nالتطبيق يعمل دون إنترنت، ولا يطلب إلا إذن الإشعارات إذا شغّلت «حديث اليوم».\nالإصدار ٠.٢.٢١', 'حديث اليوم', 'حديث من «كتاب جامع الدعاء» يظهر في شريط الإشعارات. اضغط عليه لفتح صفحته كاملة.', 'عدد المرات', '٣ مرات في اليوم', 'من الساعة', '٨ ص', 'إلى الساعة', '٩ م', 'الأوقات تقريبًا: ٨ ص، ٢:٣٠ م، ٩ م', 'الحديث نفسه طوال اليوم', 'الكتاب: كتاب جامع الدعاء', 'صوت الإشعار من إعدادات الجوال', 'أظهر حديثًا الآن', 'المختصرات', 'الفهرس', 'رجوع']
+['2026-12-26T21:00']
+PASS alarm set 
+PASS shown now ['c145#1']
+PASS from the right book ('كتاب جامع الدعاء', '145- باب تجريبي')
+PASS text in the notification is the text of the page ['٣/٤\n\r\n\tنصّ للفحص "اقتباس" «قوس»\n[44]-\n{"a":1}\n"اقتباس"\nهُدࣰى']
+PASS tap opens the page 
+alarm 2026-12-26T21:00 clock now Sat Dec 26 20:58:30 UTC 2026
+Sat Dec 26 21:00:30 UTC 2026 ['c145#1', 'c145#2'] ['2026-12-26T21:00', '2026-12-26T21:00', '2026-12-27T08:00']
+PASS arrives by itself at its time ['c145#1', 'c145#2']
+PASS next time set after showing ['2026-12-26T21:00', '2026-12-27T08:00']
+PASS set again after a restart 
+PASS off cancels the alarm 
+Performing Streamed Install
+Success
+PASS report built 3482
+PASS no crash 
+FAILS 0
