@@ -63,7 +63,7 @@ final class DailyPanel {
         b.addView(k, Ui.lp(Ui.MATCH, Ui.WRAP));
         b.addView(Ui.item(a, R.drawable.ic_s_book, "الكتاب: " + (name.isEmpty() ? "اختر" : name), Theme.text, v -> books()), Ui.lp(Ui.MATCH, Ui.WRAP));
         b.addView(Ui.item(a, R.drawable.ic_settings, "صوت الإشعار من إعدادات الجوال", Theme.text, v -> settings(true)), Ui.lp(Ui.MATCH, Ui.WRAP));
-        a.panel.footer(Ui.item(a, R.drawable.ic_send, "أظهر حديثًا الآن", Theme.accent, v -> now()));
+        a.panel.footer(Ui.item(a, R.drawable.ic_bell, "أظهر حديثًا الآن", Theme.accent, v -> now()));
     }
 
     private void times() {

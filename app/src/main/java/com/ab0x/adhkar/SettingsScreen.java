@@ -53,7 +53,7 @@ final class SettingsScreen extends Screen {
 
         head("حديث اليوم");
         String from = Daily.sourceName(a);
-        v.addView(Ui.item(a, R.drawable.ic_s_book, (from.isEmpty() ? "إشعار يومي" : "إشعار من «" + from + "»") + ": " + DailyPanel.count(store().dailyCount()), Theme.text, x -> DailyPanel.open(a, () -> { if (a.top() == this) render(); })));
+        v.addView(Ui.item(a, R.drawable.ic_bell, (from.isEmpty() ? "إشعار يومي" : "إشعار من «" + from + "»") + ": " + DailyPanel.count(store().dailyCount()), Theme.text, x -> DailyPanel.open(a, () -> { if (a.top() == this) render(); })));
 
         head("القراءة");
         boolean k = store().keepOn();

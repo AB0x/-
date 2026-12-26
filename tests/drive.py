@@ -165,7 +165,7 @@ def scroll_bar():
     start(); time.sleep(1); x, down = 34, int(H * .3); bar = find('المختصرات')['b'][0]
     first = lambda: min(int(re.match(r'\d+', n['text']).group()) for n in nodes() if re.match(r'\d+- .*تجريبي$', n['text']))
     sh(f'input swipe {W // 2} {int(H * .7)} {W // 2} {int(H * .5)} 200; input swipe {bar - 45} 230 {bar - 45} {230 + down} 600'); time.sleep(.8); a = texts(); shot('47_right_side'); check('nothing to grab beside the buttons', find('145- باب تجريبي') is None and find('المختصرات') is not None and any('مقدمة' in t or 'أذكار' == t for t in a), a[:6])
-    start(); time.sleep(1); sh(f'input swipe {W // 2} {int(H * .7)} {W // 2} {int(H * .55)} 200; screencap -p /sdcard/s.png; input swipe {x} 215 {x} {int(H * .93)} 900'); time.sleep(.8); open(f'{OUT}/48_left_thumb.png', 'wb').write(adb('exec-out', 'cat', '/sdcard/s.png', raw=True)); shot('48_left_end')
+    start(); time.sleep(1); sh(f'input swipe {W // 2} {int(H * .7)} {W // 2} {int(H * .55)} 200; screencap -p /sdcard/s.png; input swipe {x} 215 {x} {int(H * .985)} 900'); time.sleep(.8); open(f'{OUT}/48_left_thumb.png', 'wb').write(adb('exec-out', 'cat', '/sdcard/s.png', raw=True)); shot('48_left_end')
     check('left scroll bar reaches the end', find('145- باب تجريبي') is not None, texts()[:4])
 def logged(k): return re.findall(k + r' (\S+)', sh('logcat -d -s ADHKAR'))
 def daily():

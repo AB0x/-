@@ -8,6 +8,10 @@ import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.text.Layout;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.AlignmentSpan;
 import android.util.Log;
 
 import java.time.LocalDate;
@@ -112,17 +116,24 @@ public final class Daily extends BroadcastReceiver {
         c.getSystemService(NotificationManager.class).createNotificationChannel(n);
     }
 
+    /** Arabic sits on the right even when the phone itself is in English. Placement only; the characters are untouched. */
+    private static CharSequence right(String s) {
+        SpannableString r = new SpannableString(s);
+        r.setSpan(new AlignmentSpan.Standard(Layout.Alignment.ALIGN_NORMAL), 0, s.length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE);
+        return r;
+    }
+
     /** Puts the next hadith in the notification bar in place of the last one. False if there is nothing to show. */
     static boolean show(Context c) {
         Content.Page p = next(c);
         if (p == null) return false;
         channel(c);
-        String text = p.body.trim();
+        CharSequence text = right(p.body.trim());
         Intent open = new Intent(c, MainActivity.class).setAction(Intent.ACTION_VIEW).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 .putExtra(MainActivity.TARGET, MainActivity.PAGE + p.id());
         c.getSystemService(NotificationManager.class).notify(1, new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_s_book).setColor(0xFF0E4A33)
-                .setContentTitle(p.heading()).setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text))
+                .setContentTitle(right(p.heading())).setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text))
                 .setSubText(p.chapter.book.title).setShowWhen(true).setVisibility(Notification.VISIBILITY_PUBLIC).setAutoCancel(true)
                 .setContentIntent(PendingIntent.getActivity(c, 2, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build());
         Store.get(c).set("dailyLast", System.currentTimeMillis());
